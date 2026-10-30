@@ -1,9 +1,12 @@
+import type { ComponentProps } from 'react';
 import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon, type IconName } from '@/components/ui/icon';
-import { palette, radii, shadows, sizes, space } from '@/constants/tokens';
+import { headerGradient, palette, radii, shadows, sizes, space } from '@/constants/tokens';
+import { gradient } from '@/lib/gradient';
+import { makeStyles } from '@/theme/theme-provider';
 
 /** Tab routes; names must match the hidden <TabList> in src/app/(tabs)/_layout.tsx. */
 export const navTabs = [
@@ -18,6 +21,7 @@ type BottomNavProps = {
 };
 
 export function BottomNav({ cartCount }: BottomNavProps) {
+  const styles = useStyles();
   return (
     <View style={styles.nav} accessibilityRole="tablist">
       {navTabs.map((tab) => (
@@ -40,16 +44,19 @@ type NavItemProps = TabTriggerSlotProps & {
 };
 
 function NavItem({ label, icon, badgeCount, isFocused, ...pressableProps }: NavItemProps) {
-  const color = isFocused ? 'brand' : 'textNav';
+  const styles = useStyles();
+  const color = isFocused ? 'onBrand' : 'textNav';
   const a11yLabel = badgeCount > 0 ? `${label}, ${badgeCount} items` : label;
 
   return (
     <Pressable
-      {...pressableProps}
+      // expo-router types its ref as the old `View` class instance, which React Native 0.88 no longer matches.
+      {...(pressableProps as ComponentProps<typeof Pressable>)}
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
       accessibilityLabel={a11yLabel}
-      style={({ pressed }) => [styles.item, isFocused && styles.itemActive, pressed && styles.pressed]}>
+      className="active:opacity-70"
+      style={[styles.item, isFocused && activeBackdrop]}>
       <View>
         <Icon name={icon} size={sizes.navIcon} color={color} />
         {badgeCount > 0 ? (
@@ -67,7 +74,10 @@ function NavItem({ label, icon, badgeCount, isFocused, ...pressableProps }: NavI
   );
 }
 
-const styles = StyleSheet.create({
+/** The active tab's pill: the header's green, so the two ends of the screen match (`leaf` is the same in both themes). */
+const activeBackdrop = [{ backgroundColor: palette.leaf }, gradient(headerGradient)];
+
+const useStyles = makeStyles((palette) => StyleSheet.create({
   nav: {
     flexDirection: 'row',
     padding: space.xs + 2,
@@ -85,9 +95,6 @@ const styles = StyleSheet.create({
     gap: space.xxs + 1,
     paddingVertical: space.sm - 2,
   },
-  itemActive: {
-    backgroundColor: palette.brandTint,
-  },
   badge: {
     position: 'absolute',
     top: -5,
@@ -100,7 +107,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: {
-    opacity: 0.7,
-  },
-});
+}));

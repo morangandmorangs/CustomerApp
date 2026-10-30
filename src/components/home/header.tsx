@@ -3,43 +3,43 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { formatCurrency } from '@/config/app-config';
-import { palette, radii, sizes, space } from '@/constants/tokens';
+import { radii, sizes, space } from '@/constants/tokens';
 import type { SavedAddress } from '@/state/app-state';
+import { makeStyles } from '@/theme/theme-provider';
 
 type HeaderProps = {
   address: SavedAddress;
   walletBalance: number;
   onLocationPress: () => void;
   onWalletPress: () => void;
-  onProfilePress: () => void;
+  onNotificationsPress: () => void;
 };
 
-/** Top row of the brand header: eyebrow, hero line, location console, wallet + profile. */
+/** Top row of the brand header: wordmark over the location console, wallet + notifications. */
 export function Header({
   address,
   walletBalance,
   onLocationPress,
   onWalletPress,
-  onProfilePress,
+  onNotificationsPress,
 }: HeaderProps) {
+  const styles = useStyles();
   const addressText = `${address.label} · ${address.line}`;
   const balance = formatCurrency(walletBalance);
 
   return (
     <View style={styles.row}>
       <View style={styles.titleColumn}>
-        <AppText variant="eyebrow" color="accent">
+        <AppText variant="wordmark" color="onBrand" accessibilityRole="header">
           Local Mart
-        </AppText>
-        <AppText variant="hero" color="onBrand" accessibilityRole="header">
-          From shops near you
         </AppText>
         <Pressable
           onPress={onLocationPress}
           accessibilityRole="button"
           accessibilityLabel={`Delivery location: ${addressText}`}
           accessibilityHint="Opens address picker"
-          style={({ pressed }) => [styles.location, pressed && styles.pressed]}>
+          className="active:opacity-75"
+          style={styles.location}>
           <Icon name="map-pin" size={18} color="onBrand" />
           <AppText variant="body" color="onBrand" numberOfLines={1} style={styles.locationText}>
             {addressText}
@@ -53,7 +53,8 @@ export function Header({
           onPress={onWalletPress}
           accessibilityRole="button"
           accessibilityLabel={`Wallet, balance ${balance}`}
-          style={({ pressed }) => [styles.walletButton, pressed && styles.pressed]}>
+          className="active:opacity-75"
+          style={styles.roundButton}>
           <Icon name="wallet" size={22} color="onBrand" />
           <View style={styles.balancePill}>
             <AppText variant="pill" color="onBrand" numberOfLines={1}>
@@ -62,25 +63,27 @@ export function Header({
           </View>
         </Pressable>
         <Pressable
-          onPress={onProfilePress}
+          onPress={onNotificationsPress}
           accessibilityRole="button"
-          accessibilityLabel="Profile"
-          style={({ pressed }) => [styles.profileButton, pressed && styles.pressed]}>
-          <Icon name="user" size={22} color="brand" />
+          accessibilityLabel="Notifications"
+          className="active:opacity-75"
+          style={styles.roundButton}>
+          <Icon name="bell" size={22} color="onBrand" />
         </Pressable>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((palette) => StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: space.md,
   },
   titleColumn: {
     flex: 1,
+    minWidth: 0,
     gap: space.xs,
   },
   location: {
@@ -96,12 +99,13 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
+    flexShrink: 0,
     gap: space.sm + 2,
-    paddingTop: space.xs,
   },
-  walletButton: {
+  roundButton: {
     width: sizes.headerButton,
     height: sizes.headerButton,
+    flexShrink: 0,
     borderRadius: radii.full,
     backgroundColor: palette.onBrandOverlay,
     borderWidth: 1.5,
@@ -120,15 +124,4 @@ const styles = StyleSheet.create({
     backgroundColor: palette.inkDark,
     alignItems: 'center',
   },
-  profileButton: {
-    width: sizes.headerButton,
-    height: sizes.headerButton,
-    borderRadius: radii.full,
-    backgroundColor: palette.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.75,
-  },
-});
+}));

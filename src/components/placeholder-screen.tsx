@@ -1,9 +1,10 @@
 import { ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useFloatingBottomInset } from '@/components/navigation/floating-bottom-area';
+import { useFloatingBottomInset, useHideBarsOnScroll } from '@/components/navigation/floating-bottom-area';
 import { AppText } from '@/components/ui/app-text';
-import { palette, space } from '@/constants/tokens';
+import { space } from '@/constants/tokens';
+import { makeStyles } from '@/theme/theme-provider';
 
 type PlaceholderScreenProps = {
   title: string;
@@ -14,12 +15,16 @@ type PlaceholderScreenProps = {
 
 /** Stand-in for screens the home design links to but DESIGN.md doesn't specify yet. */
 export function PlaceholderScreen({ title, message, insetTop = false }: PlaceholderScreenProps) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const bottomInset = useFloatingBottomInset();
+  const onScroll = useHideBarsOnScroll();
 
   return (
     <ScrollView
       style={styles.screen}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       contentContainerStyle={[
         styles.content,
         {
@@ -37,7 +42,7 @@ export function PlaceholderScreen({ title, message, insetTop = false }: Placehol
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((palette) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: palette.bg,
@@ -46,4 +51,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.gutter,
     gap: space.sm,
   },
-});
+}));

@@ -7,7 +7,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { palette, type PaletteColor } from '@/constants/tokens';
+import { type PaletteColor } from '@/constants/tokens';
+import { useTheme } from '@/theme/theme-provider';
 
 type SkeletonProps = {
   width?: DimensionValue;
@@ -18,6 +19,7 @@ type SkeletonProps = {
 };
 
 export function Skeleton({ width, height, radius = 8, tone = 'border', style }: SkeletonProps) {
+  const { palette } = useTheme();
   const opacity = useSharedValue(1);
 
   useEffect(() => {
