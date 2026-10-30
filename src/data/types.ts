@@ -10,16 +10,6 @@ export type CategoryChip = {
   badge?: string;
 };
 
-export type FestiveBannerContent = {
-  id: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  ctaLabel: string;
-  /** Category slug the CTA opens. */
-  target: string;
-};
-
 export type ServiceCategory = {
   id: string;
   title: string;
@@ -35,6 +25,11 @@ export type Product = {
   icon: IconName;
   /** Remote URL or bundled `require()` asset; transparent PNG preferred. */
   image?: string | number;
+  /**
+   * Units on hand, from the catalogue. Only set once the server reports stock
+   * as connected (`showStock`); absent while the catalogue is still in preview.
+   */
+  stockCount?: number;
 };
 
 export type ProductRail = {
@@ -47,7 +42,6 @@ export type ProductRail = {
 export type HomeFeed = {
   searchHints: string[];
   chips: CategoryChip[];
-  banner: FestiveBannerContent | null;
   services: ServiceCategory[];
   rails: ProductRail[];
 };

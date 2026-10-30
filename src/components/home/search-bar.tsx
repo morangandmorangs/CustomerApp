@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { appConfig } from '@/config/app-config';
-import { palette, radii, sizes, space, typography } from '@/constants/tokens';
+import { radii, sizes, space, typography } from '@/constants/tokens';
+import { makeStyles, useTheme } from '@/theme/theme-provider';
 
 type SearchBarProps = {
   hints: string[];
@@ -14,6 +15,8 @@ type SearchBarProps = {
 };
 
 export function SearchBar({ hints, value, onChangeText, onSubmit, onVoicePress }: SearchBarProps) {
+  const styles = useStyles();
+  const { palette } = useTheme();
   const [hintIndex, setHintIndex] = useState(0);
 
   useEffect(() => {
@@ -48,14 +51,15 @@ export function SearchBar({ hints, value, onChangeText, onSubmit, onVoicePress }
         accessibilityRole="button"
         accessibilityLabel="Search by voice"
         hitSlop={4}
-        style={({ pressed }) => [styles.mic, pressed && styles.pressed]}>
+        className="active:opacity-60"
+        style={styles.mic}>
         <Icon name="mic" size={20} color="brand" />
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((palette) => StyleSheet.create({
   bar: {
     height: sizes.searchHeight,
     borderRadius: radii.search,
@@ -84,7 +88,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: {
-    opacity: 0.6,
-  },
-});
+}));

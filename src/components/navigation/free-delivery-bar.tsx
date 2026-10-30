@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { formatCurrency } from '@/config/app-config';
-import { palette, radii, shadows, sizes, space } from '@/constants/tokens';
+import { radii, shadows, sizes, space } from '@/constants/tokens';
+import { makeStyles } from '@/theme/theme-provider';
 
 type FreeDeliveryBarProps = {
   threshold: number;
@@ -11,6 +12,7 @@ type FreeDeliveryBarProps = {
 };
 
 export function FreeDeliveryBar({ threshold, onDismiss }: FreeDeliveryBarProps) {
+  const styles = useStyles();
   return (
     <View style={styles.bar}>
       <View style={styles.iconCircle}>
@@ -26,14 +28,15 @@ export function FreeDeliveryBar({ threshold, onDismiss }: FreeDeliveryBarProps) 
         onPress={onDismiss}
         accessibilityRole="button"
         accessibilityLabel="Dismiss free delivery offer"
-        style={({ pressed }) => [styles.dismiss, pressed && styles.pressed]}>
+        className="active:opacity-60"
+        style={styles.dismiss}>
         <Icon name="x" size={18} color="textMuted" />
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((palette) => StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -65,7 +68,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: {
-    opacity: 0.6,
-  },
-});
+}));

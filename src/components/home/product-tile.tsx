@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { StockLine } from '@/components/catalog/stock-line';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,12 +24,13 @@ export function ProductTile({ product, tint, onPress }: ProductTileProps) {
       onPress={() => onPress(product)}
       accessibilityRole="button"
       accessibilityLabel={product.name}
-      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+      className="active:opacity-75"
+      style={styles.tile}>
       <View style={[styles.imageBox, { backgroundColor: tint.background }]}>
         {showImage ? (
           <Image
             source={product.image}
-            contentFit="contain"
+            contentFit="cover"
             style={styles.image}
             onError={() => setImageFailed(true)}
             accessible={false}
@@ -40,6 +42,7 @@ export function ProductTile({ product, tint, onPress }: ProductTileProps) {
       <AppText variant="label" numberOfLines={2} style={styles.label}>
         {product.name}
       </AppText>
+      {product.stockCount !== undefined ? <StockLine stockCount={product.stockCount} /> : null}
     </Pressable>
   );
 }
@@ -68,13 +71,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   image: {
-    width: '84%',
-    height: '84%',
+    width: '100%',
+    height: '100%',
   },
   label: {
     textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.75,
   },
 });

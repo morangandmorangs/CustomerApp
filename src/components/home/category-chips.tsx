@@ -3,8 +3,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
-import { palette, radii, sizes, space } from '@/constants/tokens';
+import { radii, sizes, space } from '@/constants/tokens';
 import type { CategoryChip } from '@/data/types';
+import { makeStyles } from '@/theme/theme-provider';
 
 type CategoryChipsProps = {
   chips: CategoryChip[];
@@ -13,6 +14,7 @@ type CategoryChipsProps = {
 };
 
 export function CategoryChips({ chips, selectedId, onSelect }: CategoryChipsProps) {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -29,7 +31,8 @@ export function CategoryChips({ chips, selectedId, onSelect }: CategoryChipsProp
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             accessibilityLabel={chip.badge ? `${chip.label}, ${chip.badge}` : chip.label}
-            style={({ pressed }) => [styles.chip, pressed && styles.pressed]}>
+            className="active:opacity-70"
+            style={styles.chip}>
             <View>
               <Icon name={chip.icon} size={sizes.chipIcon} color={color} />
               {chip.badge ? (
@@ -52,6 +55,7 @@ export function CategoryChips({ chips, selectedId, onSelect }: CategoryChipsProp
 }
 
 export function CategoryChipsSkeleton() {
+  const styles = useStyles();
   return (
     <View style={[styles.strip, styles.skeletonRow]}>
       {Array.from({ length: 5 }, (_, i) => (
@@ -65,7 +69,7 @@ export function CategoryChipsSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((palette) => StyleSheet.create({
   strip: {
     paddingHorizontal: space.gutter - space.xs,
   },
@@ -98,7 +102,4 @@ const styles = StyleSheet.create({
   underlineSelected: {
     backgroundColor: palette.accent,
   },
-  pressed: {
-    opacity: 0.7,
-  },
-});
+}));
