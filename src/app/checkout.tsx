@@ -117,6 +117,13 @@ export default function CheckoutScreen() {
               </AppText>
             </Link>
           )}
+          {addresses?.find((a) => a.id === chosen && !a.location) ? (
+            <Link href="/address" asChild>
+              <AppText variant="link" color="brand" accessibilityRole="link">
+                Pin this address on the map so the delivery partner finds your door.
+              </AppText>
+            </Link>
+          ) : null}
 
           <AppText variant="h2">Pay with</AppText>
           <View style={styles.row}>

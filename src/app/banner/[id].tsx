@@ -10,6 +10,7 @@ import { OfferTag } from '@/components/home/home-banners';
 import { AppText } from '@/components/ui/app-text';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { radii } from '@/constants/tokens';
+import { pictureBannerLook } from '@/lib/colour';
 import { makeStyles, useTheme } from '@/theme/theme-provider';
 
 /** One banner, opened from the home screen: the picture, the offer and the full description. */
@@ -52,7 +53,14 @@ export default function BannerScreen() {
         <Image source={banner.image} contentFit="cover" style={styles.image} accessible={false} />
       )}
       {banner.offerText ? (
-        <OfferTag text={banner.offerText} colors={theme && { background: theme.tag, ink: theme.tagInk }} />
+        <OfferTag
+          text={banner.offerText}
+          colors={
+            theme
+              ? { background: theme.tag, ink: theme.tagInk }
+              : { background: pictureBannerLook(banner.color).tag, ink: pictureBannerLook(banner.color).tagInk }
+          }
+        />
       ) : null}
       <AppText variant="hero" accessibilityRole="header">
         {banner.title}

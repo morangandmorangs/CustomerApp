@@ -11,9 +11,12 @@ export function ScreenScroll({
   children,
   insetTop = false,
   transparent = false,
+  bottomSpace = 0,
 }: {
   children: ReactNode;
   insetTop?: boolean;
+  /** Room to keep below the content for a bar floating over the screen, such as `CartBar`. */
+  bottomSpace?: number;
   /** Draw no background, so something behind the screen (the sign-in dots) shows through. */
   transparent?: boolean;
 }) {
@@ -28,7 +31,7 @@ export function ScreenScroll({
       scrollEventThrottle={16}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: (insetTop ? insets.top : 0) + space.lg, paddingBottom: Math.max(bottomInset, insets.bottom + space.lg) },
+        { paddingTop: (insetTop ? insets.top : 0) + space.lg, paddingBottom: Math.max(bottomInset, bottomSpace, insets.bottom + space.lg) },
       ]}>
       {children}
     </ScrollView>

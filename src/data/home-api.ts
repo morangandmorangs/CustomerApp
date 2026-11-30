@@ -7,7 +7,7 @@ import type { HomeFeed, Product } from './types';
 /**
  * Which catalogue product each home tile shows. The name, photo and stock
  * come from the product, which an admin edits in localMart-Admin; the tile's
- * id and icon stay here. Seeded by localMart-BEE's catalogSeeder.
+ * id and icon stay here. Seeded by localMart-BE's catalogSeeder.
  */
 const TILE_PRODUCT_IDS: Record<string, string> = {
   onion: 'fresh-onion',
@@ -53,7 +53,7 @@ function fromCatalogue(tile: Product, dto: ProductDto | undefined, showStock: bo
   };
 }
 
-/** Reads the rails' products from localMart-BEE; the other sections are still mock data. */
+/** Reads the rails' products from localMart-BE; the other sections are still mock data. */
 export async function fetchHomeFeed(): Promise<HomeFeed> {
   let reply: ProductsReply;
   try {

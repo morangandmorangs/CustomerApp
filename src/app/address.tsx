@@ -4,16 +4,22 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { ScreenScroll } from '@/components/catalog/screen-scroll';
 import { AppText } from '@/components/ui/app-text';
+import { Icon } from '@/components/ui/icon';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { TextField } from '@/components/ui/text-field';
 import { radii, space } from '@/constants/tokens';
-import { useAddAddress, useAddresses } from '@/api/customer';
-import { errorMessage } from '@/api/errors';
+import { useAddAddress, useAddresses, usePinAddress, type DoorFix } from '@/api/customer';
+import { ApiError, errorMessage } from '@/api/errors';
+import { readDoorFix } from '@/lib/door-pin';
 import { useAppSelector } from '@/store/hooks';
 import { selectIsAuthenticated } from '@/store/slices/auth-slice';
 import { makeStyles, useTheme } from '@/theme/theme-provider';
 
 const blank = { label: '', line1: '', city: '', state: '', pincode: '' };
+
+/** The server's message, or the reason the phone couldn't give a pin. */
+const pinMessage = (e: unknown) =>
+  e instanceof Error && !(e instanceof ApiError) ? e.message : errorMessage(e, 'Could not pin the address.');
 
 export default function AddressScreen() {
   const styles = useStyles();
@@ -21,9 +27,15 @@ export default function AddressScreen() {
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const { data: addresses, isLoading } = useAddresses({ enabled: isAuthenticated });
   const addAddress = useAddAddress();
+  const pinAddress = usePinAddress();
   const saving = addAddress.isPending;
   const [form, setForm] = useState(blank);
   const [error, setError] = useState<string | null>(null);
+  /** The new address's door, pinned before it is saved. */
+  const [pin, setPin] = useState<DoorFix | null>(null);
+  /** What is being pinned right now: 'new' for the form, or a saved address's id. */
+  const [locating, setLocating] = useState<string | null>(null);
+  const [pinError, setPinError] = useState<string | null>(null);
 
   if (!isAuthenticated) {
     return (
@@ -41,11 +53,26 @@ export default function AddressScreen() {
   const set = (key: keyof typeof blank) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
   const complete = Object.values(form).every((v) => v.trim() !== '');
 
+  async function locate(target: string) {
+    setLocating(target);
+    setPinError(null);
+    try {
+      const fix = await readDoorFix();
+      if (target === 'new') setPin(fix);
+      else await pinAddress.mutateAsync({ id: target, ...fix });
+    } catch (e) {
+      setPinError(pinMessage(e));
+    } finally {
+      setLocating(null);
+    }
+  }
+
   async function save() {
     setError(null);
     try {
-      await addAddress.mutateAsync(form);
+      await addAddress.mutateAsync({ ...form, ...pin });
       setForm(blank);
+      setPin(null);
     } catch (e) {
       setError(errorMessage(e, 'Could not save the address.'));
     }
@@ -66,6 +93,22 @@ export default function AddressScreen() {
             <AppText variant="body" color="textMuted">
               {a.line1}, {a.city}, {a.state} {a.pincode}
             </AppText>
+            {a.location ? (
+              <View style={styles.pinned}>
+                <Icon name="map-pin" size={16} color="positive" />
+                <AppText variant="caption" color="positive">
+                  Door pinned on the map{a.location.accuracyM != null ? ` · ±${a.location.accuracyM} m` : ''}
+                </AppText>
+              </View>
+            ) : (
+              <PrimaryButton
+                label="I'm here: pin this address"
+                variant="outline"
+                loading={locating === a.id}
+                disabled={locating !== null}
+                onPress={() => void locate(a.id)}
+              />
+            )}
           </View>
         ))
       ) : (
@@ -73,6 +116,11 @@ export default function AddressScreen() {
           No saved addresses yet.
         </AppText>
       )}
+      {pinError && locating === null ? (
+        <AppText variant="caption" color="badge" accessibilityRole="alert">
+          {pinError}
+        </AppText>
+      ) : null}
 
       <AppText variant="h2">Add an address</AppText>
       <TextField label="Label (Home, Work)" value={form.label} onChangeText={set('label')} autoCapitalize="words" />
@@ -80,6 +128,17 @@ export default function AddressScreen() {
       <TextField label="City" value={form.city} onChangeText={set('city')} autoCapitalize="words" />
       <TextField label="State" value={form.state} onChangeText={set('state')} autoCapitalize="words" />
       <TextField label="Pincode" value={form.pincode} onChangeText={set('pincode')} keyboardType="number-pad" maxLength={6} />
+      <View style={styles.card}>
+        <View style={styles.pinned}>
+          <Icon name="map-pin" size={16} color={pin ? 'positive' : 'textMuted'} />
+          <AppText variant="caption" color={pin ? 'positive' : 'textMuted'} style={styles.fill}>
+            {pin
+              ? `Door pinned · ±${Math.round(pin.accuracy)} m`
+              : 'Pin your door so the delivery partner can find it. Do this while you are at the address.'}
+          </AppText>
+        </View>
+        <PrimaryButton label={pin ? 'Pin again' : 'Pin my door'} variant="outline" loading={locating === 'new'} disabled={locating !== null} onPress={() => void locate('new')} />
+      </View>
       {error ? (
         <AppText variant="caption" color="badge" accessibilityRole="alert">
           {error}
@@ -99,4 +158,6 @@ const useStyles = makeStyles((palette) => StyleSheet.create({
     padding: space.lg,
     gap: space.xs,
   },
+  pinned: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  fill: { flex: 1, minWidth: 0 },
 }));

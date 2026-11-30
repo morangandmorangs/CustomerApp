@@ -6,14 +6,20 @@
 import type { TextStyle } from 'react-native';
 
 export const lightPalette = {
-  brand: '#1E4D3A',
+  /** Forest green: buttons, links, icons and the bar beside section titles. */
+  brand: '#1B5E35',
   brandTint: '#E6F0E1',
-  /** Grass green: the header gradient's light end, and the bar beside section titles. */
+  /** A step darker than `brandTint`: the icon circle on a `brandTint` bar. */
+  brandTintStrong: '#D3E8CE',
+  /** Grass green: the Plan smarter borders and the leaf-green buttons. */
   leaf: '#4A8526',
   accent: '#F4B23E',
   accentInk: '#2A1A04',
-  bg: '#F6F4EE',
+  bg: '#FAF9F6',
   surface: '#FFFFFF',
+  /** The "Shop by Category" image boxes and their edge, when no banner lends them its colour. */
+  tile: '#F5F2EA',
+  tileBorder: '#EAE7DF',
   text: '#1B1D1A',
   textMuted: '#4D514B',
   textNav: '#3E423C',
@@ -24,6 +30,8 @@ export const lightPalette = {
   border: '#DEDCD5',
   divider: '#D9D7D0',
   badge: '#D9412B',
+  /** Good news in text, such as "In stock"; lighter than `brand` in the dark theme so it reads on `surface`. */
+  positive: '#1B5E35',
   inkDark: '#141613',
 } as const;
 
@@ -37,13 +45,16 @@ export type Palette = Record<PaletteColor, string>;
  * links on `surface`; white on it is still above 4.5:1.
  */
 export const darkPalette: Palette = {
-  brand: '#2E7A55',
-  brandTint: '#1F3329',
+  brand: '#3A7A3E',
+  brandTint: '#1F3322',
+  brandTintStrong: '#2A452D',
   leaf: '#4A8526',
   accent: '#F4B23E',
   accentInk: '#2A1A04',
   bg: '#101210',
   surface: '#1A1D19',
+  tile: '#20241F',
+  tileBorder: '#2C312A',
   text: '#EDEFEA',
   textMuted: '#A9AFA6',
   textNav: '#C3C8C0',
@@ -54,6 +65,7 @@ export const darkPalette: Palette = {
   border: '#2E322C',
   divider: '#2A2E28',
   badge: '#E5533C',
+  positive: '#7CC17F',
   inkDark: '#0A0B09',
 };
 
@@ -156,13 +168,6 @@ export const planTints = {
 } as const;
 
 /**
- * The header's backdrop (DESIGN.md §2.1): grass green on the left deepening to
- * a dark leaf green on the right. It runs straight across so the header's
- * stacked pieces (status bar, title block, sticky search, chips) meet without
- * a seam whatever their heights. The left stop is as light as it can be with
- * white text still at 4.5:1, and `onBrandMuted` chip labels close to that.
- */
-/**
  * The sign-in dot grid, top to bottom: bright grass green to deep leaf green with how solid each
  * stop is (clear at the bottom, so the grid melts into the page), and the soft glow behind it.
  */
@@ -173,7 +178,14 @@ export const dotGradientStops = [
 ] as const;
 export const dotGlow = { color: '#4A8526', topOpacity: 0.5 } as const;
 
-export const headerGradient = `linear-gradient(90deg, ${palette.leaf} 0%, #3C7420 28%, #336A1C 60%, #235214 100%)`;
+/**
+ * The header's backdrop (DESIGN.md §2.1): forest green on the left deepening a
+ * little to the right. It runs straight across so the header's stacked pieces
+ * (status bar, title block, sticky search, chips) meet without a seam whatever
+ * their heights. White text is at least 6:1 and `onBrandMuted` chip labels 5:1
+ * along all of it.
+ */
+export const headerGradient = 'linear-gradient(90deg, #376D22 0%, #2F6420 45%, #24561D 100%)';
 
 /**
  * Three nested see-through white circles spreading from the screen's top-right
@@ -191,17 +203,38 @@ export const headerRingLayers = [
 ] as const;
 
 /**
- * The banner's scrim: `brand` behind the text, fading out over the picture, so
- * white text reads on any photo (DESIGN.md §2.2).
- * `textEnd` is where the text column stops, as a percentage of the card width.
+ * A banner with a picture (DESIGN.md §2.2). The text sits straight on the
+ * picture, nothing between, so its colours come from the picture's colour
+ * (`BannerDto.color`, which the admin app reads from the picture's left side):
+ * on a light colour the text is dark with the green tag and button (`onLight`);
+ * on a dark one it is white with the amber tag and a white button (`onDark`);
+ * `pictureBannerLook` picks. `scrim` stands in for a picture nobody has read a
+ * colour from yet, and shows while the picture loads. The same in both themes,
+ * like the designed banners.
  */
-export function bannerScrim(textEnd: number) {
-  const brandAt = (alpha: number) => `rgba(30,77,58,${alpha})`;
-  return `linear-gradient(90deg, ${brandAt(0.94)} 0%, ${brandAt(0.86)} ${textEnd}%, ${brandAt(0)} ${Math.min(textEnd + 22, 100)}%)`;
-}
+export const bannerPhoto = {
+  scrim: '#F4EEE4',
+  onLight: {
+    ink: '#1B1D1A',
+    inkMuted: '#4D514B',
+    tag: '#1B5E35',
+    tagInk: '#FFFFFF',
+    button: '#1B5E35',
+    buttonInk: '#FFFFFF',
+  },
+  onDark: {
+    ink: '#FFFFFF',
+    inkMuted: '#FFFFFF',
+    tag: '#F4B23E',
+    tagInk: '#2A1A04',
+    button: '#FFFFFF',
+    buttonInk: '#1B1D1A',
+  },
+} as const;
+
 
 /**
- * Colours for a banner drawn in code (no picture). Keys match localMart-BEE's
+ * Colours for a banner drawn in code (no picture). Keys match localMart-BE's
  * BANNER_THEMES; an unknown key falls back to `forest`. `ink` on `background`
  * and `buttonInk` on `button` are at least 4.5:1.
  */
@@ -398,6 +431,8 @@ export const typography = {
   link: { fontFamily: fontFamilies.bold, fontSize: 14, lineHeight: 18 },
   button: { fontFamily: fontFamilies.bold, fontSize: 15, lineHeight: 19 },
   label: { fontFamily: fontFamilies.semibold, fontSize: 12, lineHeight: 15 },
+  /** The "Shop by Category" names. */
+  tileLabel: { fontFamily: fontFamilies.medium, fontSize: 12, lineHeight: 15 },
   labelSelected: { fontFamily: fontFamilies.bold, fontSize: 12, lineHeight: 15 },
   labelActive: { fontFamily: fontFamilies.extrabold, fontSize: 12, lineHeight: 15 },
   eyebrow: {
@@ -469,6 +504,11 @@ export const sizes = {
   sectionBarHeight: 20,
   serviceIcon: 34,
   serviceCardMinHeight: 128,
+  /** A card in the "Popular in Your Area" rail; the third one peeks in on a phone. */
+  productCard: 144,
+  /** A "Shop by Category" card, and the image box in it. */
+  categoryCard: 82,
+  categoryImage: 76,
   planMark: 20,
   planMarkBox: 40,
   navIcon: 24,

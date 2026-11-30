@@ -23,7 +23,8 @@ const isMode = (value: unknown): value is ThemeMode => value === 'light' || valu
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>('system');
+  // Until the shopper picks Dark or System Theme on the Profile screen, the app keeps its light look.
+  const [mode, setModeState] = useState<ThemeMode>('light');
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {

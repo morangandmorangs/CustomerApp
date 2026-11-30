@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import { bannerThemes, radii, sizes, type BannerTheme } from '@/constants/tokens';
 
 /**
- * The icons each art key draws (localMart-BEE's BANNER_ARTS): the big one on
+ * The icons each art key draws (localMart-BE's BANNER_ARTS): the big one on
  * the disc, then the two small badges. localMart-Admin's preview mirrors this.
  */
 const ARTS: Record<string, readonly [IconName, IconName, IconName]> = {

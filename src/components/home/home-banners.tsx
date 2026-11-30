@@ -5,11 +5,12 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { useBanners, type BannerDto } from '@/api/banners';
 import { AppText } from '@/components/ui/app-text';
+import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { appConfig } from '@/config/app-config';
-import { bannerScrim, radii, space } from '@/constants/tokens';
+import { radii, space } from '@/constants/tokens';
 import { useDragScroll } from '@/hooks/use-drag-scroll';
-import { gradient } from '@/lib/gradient';
+import { pictureBannerLook, withAdminColours } from '@/lib/colour';
 
 import { BannerArt, bannerTheme } from './banner-art';
 import { makeStyles } from '@/theme/theme-provider';
@@ -34,7 +35,14 @@ const DOT_ACTIVE = 18;
  * or the system asks for reduced motion. Nothing shows when there are none or
  * they fail to load: the rest of home still works.
  */
-export function HomeBanners({ onOpen }: { onOpen: (banner: BannerDto) => void }) {
+export function HomeBanners({
+  onOpen,
+  onActiveChange,
+}: {
+  onOpen: (banner: BannerDto) => void;
+  /** The banner in view, each time it changes; other sections take its colour (`bannerColour`). */
+  onActiveChange?: (banner: BannerDto | undefined) => void;
+}) {
   const styles = useStyles();
   const { data, isPending, isError } = useBanners();
   // Measured rather than read from the window, so the static web render and the first client render agree.
@@ -51,6 +59,11 @@ export function HomeBanners({ onOpen }: { onOpen: (banner: BannerDto) => void })
   const carousel = !isError && count > 1 && width > 0;
 
   useDragScroll(scroller, step, carousel);
+
+  const current = isError ? undefined : data?.[Math.min(active, count - 1)];
+  useEffect(() => {
+    onActiveChange?.(current);
+  }, [current, onActiveChange]);
 
   // Restarts whenever the banner in view changes, so a swipe gets the full interval before the strip moves on.
   useEffect(() => {
@@ -107,6 +120,11 @@ export function HomeBanners({ onOpen }: { onOpen: (banner: BannerDto) => void })
   );
 }
 
+/** A banner's colour: its theme's for a design, the picture's own for a picture. */
+export function bannerColour(banner: BannerDto) {
+  return banner.design ? bannerTheme(banner.design).background : pictureBannerLook(banner.color).background;
+}
+
 /**
  * Where the strip stops to show banner `index`. The last card ends at the
  * gutter rather than starting there, so that one stops a peek short.
@@ -140,11 +158,21 @@ function BannerCard({
 }) {
   const styles = useStyles();
   const wide = width >= WIDE;
-  // How far across the card the text runs, in percent; the scrim stays dark that far.
+  // How far across the card the text runs, in percent.
   const textEnd = wide ? 50 : 62;
   const height = Math.min(width / CARD_RATIO, MAX_HEIGHT);
-  // A designed banner takes its colours from its theme; a picture gets white text on the brand scrim.
+  // A designed banner takes its colours from its theme, a picture from its own colour, and the
+  // admin's chosen title, description and button colours go over either.
   const theme = banner.design ? bannerTheme(banner.design) : undefined;
+  const look = withAdminColours(
+    theme ? { ...theme, inkMuted: theme.ink, background: theme.background } : pictureBannerLook(banner.color),
+    banner,
+  );
+  // Nothing covers a picture behind the text, so the words get a soft glow in the picture's own
+  // colour (#RRGGBBAA), which keeps them readable where the picture gets busier.
+  const halo = theme
+    ? undefined
+    : { textShadowColor: `${look.background}D9`, textShadowRadius: 8, textShadowOffset: { width: 0, height: 0 } };
 
   return (
     <Pressable
@@ -153,7 +181,7 @@ function BannerCard({
       accessibilityLabel={banner.offerText ? `${banner.offerText}: ${banner.title}` : banner.title}
       accessibilityHint="Opens the offer"
       className="active:opacity-85"
-      style={[styles.card, style, { width, minHeight: height }, theme && { backgroundColor: theme.background }]}>
+      style={[styles.card, style, { width, minHeight: height, backgroundColor: look.background }]}>
       {banner.design ? (
         <BannerArt design={banner.design} size={height} areaWidth={(width * (100 - textEnd)) / 100} />
       ) : banner.image ? (
@@ -166,28 +194,25 @@ function BannerCard({
             style={StyleSheet.absoluteFill}
             accessible={false}
           />
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, gradient(bannerScrim(textEnd))]} />
         </>
       ) : null}
       <View style={[styles.copy, wide && styles.copyWide, { width: `${textEnd}%` }]}>
         {banner.offerText ? (
-          <OfferTag
-            text={banner.offerText}
-            colors={theme && { background: theme.tag, ink: theme.tagInk }}
-          />
+          <OfferTag text={banner.offerText} colors={{ background: look.tag, ink: look.tagInk }} />
         ) : null}
-        <AppText variant={wide ? 'hero' : 'cardTitle'} color={theme?.ink ?? 'onBrand'} numberOfLines={2}>
+        <AppText variant={wide ? 'hero' : 'cardTitle'} color={look.ink} numberOfLines={2} style={halo}>
           {banner.title}
         </AppText>
         {banner.description ? (
-          <AppText variant={wide ? 'body' : 'caption'} color={theme?.ink ?? 'onBrand'} numberOfLines={2}>
+          <AppText variant={wide ? 'body' : 'caption'} color={look.inkMuted} numberOfLines={2} style={halo}>
             {banner.description}
           </AppText>
         ) : null}
-        <View style={[styles.cta, theme && { backgroundColor: theme.button }]}>
-          <AppText variant="link" color={theme?.buttonInk ?? 'text'}>
+        <View style={[styles.cta, { backgroundColor: look.button }]}>
+          <AppText variant="link" color={look.buttonInk}>
             Shop Now
           </AppText>
+          <Icon name="arrow-right" size={16} color={look.buttonInk} />
         </View>
       </View>
     </Pressable>
@@ -246,9 +271,8 @@ const useStyles = makeStyles((palette) => StyleSheet.create({
     paddingHorizontal: space.gutter,
     gap: space.md,
   },
+  // The background is the banner's colour, which also shows while the picture loads.
   card: {
-    // Shows while the picture loads, and matches the scrim.
-    backgroundColor: palette.brand,
     borderRadius: radii.card,
     overflow: 'hidden',
     justifyContent: 'center',
@@ -266,11 +290,13 @@ const useStyles = makeStyles((palette) => StyleSheet.create({
   },
   cta: {
     alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm - 2,
     marginTop: space.xs,
-    paddingHorizontal: space.md,
+    paddingHorizontal: space.md + 2,
     paddingVertical: space.sm,
     borderRadius: radii.bannerButton,
-    backgroundColor: palette.surface,
   },
   tag: {
     alignSelf: 'flex-start',

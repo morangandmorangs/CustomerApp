@@ -26,7 +26,12 @@ type ProductsEnvelope = {
   data: Omit<ProductDto, 'showStock'>[];
 };
 
-export type ProductFilter = { category?: string; subCategory?: string };
+export type ProductFilter = {
+  category?: string;
+  subCategory?: string;
+  /** "true" keeps sold-out items in the list even once the catalogue is live. */
+  includeSoldOut?: 'true';
+};
 
 export const productKeys = {
   all: ['products'] as const,
