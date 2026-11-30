@@ -26,7 +26,7 @@ const ScrollContext = createContext(noopScroll);
 
 /**
  * Pass the result to a screen's ScrollView `onScroll` (with `scrollEventThrottle={16}`):
- * scrolling down slides the tab bar away, scrolling up brings it back.
+ * scrolling down slides the tab bar away, scrolling up or reaching the end brings it back.
  */
 export function useHideBarsOnScroll() {
   return use(ScrollContext);
@@ -36,6 +36,11 @@ export function useHideBarsOnScroll() {
 const SCROLL_THRESHOLD = 6;
 /** The bars stay put near the top of a page. */
 const ALWAYS_SHOWN_ABOVE = 48;
+/**
+ * Near the end of a page the bars come back, into the space the page keeps free for them,
+ * so it never ends on a blank band.
+ */
+const SHOWN_NEAR_END = 24;
 
 export function FloatingBottomAreaProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -76,6 +81,7 @@ export function FloatingBottomAreaProvider({ children }: { children: ReactNode }
       if (y <= ALWAYS_SHOWN_ABOVE) setHidden(false);
       // Past either end the list is bouncing, which would read as a scroll the other way.
       else if (y > maxY) return;
+      else if (y >= maxY - SHOWN_NEAR_END) setHidden(false);
       else if (delta > SCROLL_THRESHOLD) setHidden(true);
       else if (delta < -SCROLL_THRESHOLD) setHidden(false);
     },

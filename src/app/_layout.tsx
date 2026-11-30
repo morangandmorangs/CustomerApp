@@ -9,6 +9,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/montserrat';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import Head from 'expo-router/head';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -20,6 +21,7 @@ import { queryClient } from '@/api/query-client';
 import { typography } from '@/constants/tokens';
 import { AppStateProvider } from '@/state/app-state';
 import { persistor, store } from '@/store/store';
+import { WebFrame } from '@/components/web-frame';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
 
 SplashScreen.preventAutoHideAsync();
@@ -88,16 +90,25 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <Provider store={store}>
+    <>
+      <Head>
+        <title>Local Mart</title>
+        <meta name="description" content="Local Mart: groceries, food and more from shops near you." />
+        <meta name="theme-color" content="#208AEF" />
+      </Head>
+      <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         <PersistGate loading={null} persistor={persistor}>
           <ThemeProvider>
             <AppStateProvider>
-              <RootStack />
+              <WebFrame>
+                <RootStack />
+              </WebFrame>
             </AppStateProvider>
           </ThemeProvider>
         </PersistGate>
       </QueryClientProvider>
-    </Provider>
+      </Provider>
+    </>
   );
 }

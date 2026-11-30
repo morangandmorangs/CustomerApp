@@ -17,8 +17,21 @@ export type LoginResult = {
 
 export type ProfileFields = { name?: string; email?: string; area?: string };
 
-export type AddressDto = { id: string; label: string; line1: string; city: string; state: string; pincode: string };
-export type NewAddress = Omit<AddressDto, 'id'>;
+/** A door pinned on the map, with how far off the phone said it could be. */
+export type DoorPin = { lat: number; lng: number; accuracyM?: number };
+export type AddressDto = {
+  id: string;
+  label: string;
+  line1: string;
+  city: string;
+  state: string;
+  pincode: string;
+  /** Absent until the customer pins the door. */
+  location?: DoorPin;
+};
+/** A phone's GPS reading, as the backend takes it for a pin. */
+export type DoorFix = { lat: number; lng: number; accuracy: number; mocked: boolean };
+export type NewAddress = Omit<AddressDto, 'id' | 'location'> & Partial<DoorFix>;
 
 export type PaymentMethod = 'gpay' | 'phonepe';
 
@@ -115,6 +128,16 @@ export function useAddAddress() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (body: NewAddress) => (await apiRequest<Envelope<AddressDto>>('/customers/me/addresses', { method: 'POST', body })).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: customerKeys.addresses }),
+  });
+}
+
+/** Pins a saved address to where the customer is standing. */
+export function usePinAddress() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...fix }: DoorFix & { id: string }) =>
+      (await apiRequest<Envelope<AddressDto>>(`/customers/me/addresses/${id}/location`, { method: 'PATCH', body: fix })).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: customerKeys.addresses }),
   });
 }

@@ -3,11 +3,21 @@ import type { ServiceTintKey, TileTintKey } from '@/constants/tokens';
 
 /** Shapes the home feed API is expected to return. */
 
+/**
+ * What a header chip shows under it: the whole home screen (`all`), the grocery
+ * aisle by section (`grocery`), or a note that the service is on its way
+ * (`coming-soon`, with the chip's `blurb`).
+ */
+export type ChipView = 'all' | 'grocery' | 'coming-soon';
+
 export type CategoryChip = {
   id: string;
   label: string;
   icon: IconName;
   badge?: string;
+  view: ChipView;
+  /** For a coming-soon chip: one line on what the service will be. */
+  blurb?: string;
 };
 
 export type ServiceCategory = {

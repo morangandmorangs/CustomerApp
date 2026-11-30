@@ -1,4 +1,8 @@
+import { StyleSheet, View } from 'react-native';
+
 import { AppText } from '@/components/ui/app-text';
+import { Icon } from '@/components/ui/icon';
+import { space } from '@/constants/tokens';
 import { LOW_STOCK_THRESHOLD } from '@/data/catalog/restaurants';
 
 /** Three states, each in words so colour is never the only signal. */
@@ -18,8 +22,15 @@ export function StockLine({ stockCount }: { stockCount: number }) {
     );
   }
   return (
-    <AppText variant="label" color="textMuted">
-      {stockCount} in stock
-    </AppText>
+    <View style={styles.row}>
+      <Icon name="check" size={14} color="positive" strokeWidth={2.4} />
+      <AppText variant="label" color="positive">
+        {stockCount} in stock
+      </AppText>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+});

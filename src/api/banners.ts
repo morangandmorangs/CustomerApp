@@ -4,7 +4,7 @@ import { apiRequest, type Envelope } from './client';
 
 /**
  * A banner the app draws instead of a picture: a colour theme and an icon set,
- * keys from localMart-BEE's BANNER_THEMES and BANNER_ARTS. Strings, so a key
+ * keys from localMart-BE's BANNER_THEMES and BANNER_ARTS. Strings, so a key
  * added on the backend before this app knows it still draws (in the defaults).
  */
 export type BannerDesign = { theme: string; art: string };
@@ -13,11 +13,20 @@ export type BannerDesign = { theme: string; art: string };
 export type BannerDto = {
   id: string;
   image?: string;
+  /**
+   * The picture's colour, "#RRGGBB", read from its left side by the admin app.
+   * The card fades the picture into it (`pictureBannerLook`). Absent for a design.
+   */
+  color?: string;
   design?: BannerDesign;
   title: string;
   description?: string;
   /** A short deal line, e.g. "Flat 20% off". */
   offerText?: string;
+  /** The admin's own colours, "#RRGGBB" (`withAdminColours`); absent means the app picks. */
+  titleColor?: string;
+  descriptionColor?: string;
+  buttonColor?: string;
   position: number;
 };
 

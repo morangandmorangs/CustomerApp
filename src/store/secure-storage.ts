@@ -10,8 +10,20 @@ import type { Storage } from 'redux-persist';
 /** SecureStore only allows alphanumerics, ".", "-" and "_", but redux-persist keys look like "persist:auth". */
 const safeKey = (key: string) => key.replace(/[^\w.-]/g, '.');
 
-export const secureStorage: Storage =
-  Platform.OS === 'web'
+/** Static web export renders in Node, where `window` (and so localStorage) doesn't exist; persist nothing there. */
+const noopStorage: Storage = {
+  getItem: async () => null,
+  setItem: async () => {},
+  removeItem: async () => {},
+};
+const isServerRender = Platform.OS === 'web' && typeof window === 'undefined';
+
+/** AsyncStorage for the cart, safe during server render. */
+export const appStorage: Storage = isServerRender ? noopStorage : AsyncStorage;
+
+export const secureStorage: Storage = isServerRender
+  ? noopStorage
+  : Platform.OS === 'web'
     ? AsyncStorage
     : {
         getItem: (key) => SecureStore.getItemAsync(safeKey(key)),

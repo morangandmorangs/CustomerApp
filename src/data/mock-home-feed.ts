@@ -4,9 +4,15 @@ import type { HomeFeed } from './types';
 export const mockHomeFeed: HomeFeed = {
   searchHints: ['fresh rohu fish', 'onions', 'puja samagri', 'paracetamol', 'electrician'],
   chips: [
-    { id: 'all', label: 'All', icon: 'layout-grid' },
-    { id: 'offers', label: 'Offers', icon: 'badge-percent' },
-    { id: 'local-made', label: 'Local Made', icon: 'hand-heart' },
+    { id: 'all', label: 'All', icon: 'layout-grid', view: 'all' },
+    { id: 'grocery', label: 'Grocery', icon: 'shopping-basket', view: 'grocery' },
+    {
+      id: 'local-ride',
+      label: 'Local Ride',
+      icon: 'car-taxi-front',
+      view: 'coming-soon',
+      blurb: 'Rides around town with drivers near you, booked right here in Local Mart.',
+    },
   ],
   services: [
     {

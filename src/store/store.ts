@@ -1,5 +1,4 @@
 import { combineReducers, configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   FLUSH,
   PAUSE,
@@ -13,14 +12,14 @@ import {
 
 import { queryClient } from '@/api/query-client';
 
-import { secureStorage } from './secure-storage';
+import { appStorage, secureStorage } from './secure-storage';
 import authReducer, { logout } from './slices/auth-slice';
 import cartReducer from './slices/cart-slice';
 
 // Auth is persisted in secure storage, the cart in AsyncStorage. Server data lives in TanStack Query, never here.
 const rootReducer = combineReducers({
   auth: persistReducer({ key: 'auth', version: 1, storage: secureStorage }, authReducer),
-  cart: persistReducer({ key: 'cart', version: 1, storage: AsyncStorage }, cartReducer),
+  cart: persistReducer({ key: 'cart', version: 1, storage: appStorage }, cartReducer),
 });
 
 // Signing out (or an expired token) forgets everything cached for this customer.

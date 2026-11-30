@@ -30,7 +30,7 @@ export function FreeDeliveryBar({ threshold, onDismiss }: FreeDeliveryBarProps) 
         accessibilityLabel="Dismiss free delivery offer"
         className="active:opacity-60"
         style={styles.dismiss}>
-        <Icon name="x" size={18} color="textMuted" />
+        <Icon name="x" size={18} color="text" />
       </Pressable>
     </View>
   );
@@ -45,14 +45,14 @@ const useStyles = makeStyles((palette) => StyleSheet.create({
     paddingLeft: space.md,
     paddingRight: space.sm + 2,
     borderRadius: radii.card,
-    backgroundColor: palette.surface,
+    backgroundColor: palette.brandTint,
     boxShadow: shadows.floating,
   },
   iconCircle: {
     width: sizes.deliveryIcon,
     height: sizes.deliveryIcon,
     borderRadius: radii.full,
-    backgroundColor: palette.brandTint,
+    backgroundColor: palette.brandTintStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -63,8 +63,7 @@ const useStyles = makeStyles((palette) => StyleSheet.create({
     width: sizes.touch,
     height: sizes.touch,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: palette.border,
+    backgroundColor: palette.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

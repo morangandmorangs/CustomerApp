@@ -62,12 +62,12 @@ export function SearchBar({ hints, value, onChangeText, onSubmit, onVoicePress }
 const useStyles = makeStyles((palette) => StyleSheet.create({
   bar: {
     height: sizes.searchHeight,
-    borderRadius: radii.search,
+    borderRadius: radii.full,
     backgroundColor: palette.surface,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: space.md + 2,
-    paddingRight: space.xs,
+    paddingLeft: space.lg,
+    paddingRight: space.xs + 2,
     gap: space.sm + 2,
   },
   input: {

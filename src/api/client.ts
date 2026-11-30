@@ -18,7 +18,7 @@ type RequestOptions = {
 };
 
 /**
- * The one place that talks to localMart-BEE: adds the bearer token, parses JSON and throws an ApiError on
+ * The one place that talks to localMart-BE: adds the bearer token, parses JSON and throws an ApiError on
  * failure. An auth-expiry error code signs the customer out. Query functions and mutations call this.
  */
 export async function apiRequest<T>(path: string, { method = 'GET', body, params, signal }: RequestOptions = {}): Promise<T> {

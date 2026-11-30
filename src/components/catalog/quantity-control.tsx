@@ -87,6 +87,8 @@ const useStyles = makeStyles((palette) => StyleSheet.create({
     backgroundColor: palette.brand,
     flexDirection: 'row',
     alignItems: 'center',
+    // Stretched to a card's width, the count stays centred between the buttons.
+    justifyContent: 'space-between',
   },
   stepBtn: { width: sizes.touch, height: sizes.touch, alignItems: 'center', justifyContent: 'center' },
   count: { minWidth: 20, textAlign: 'center' },

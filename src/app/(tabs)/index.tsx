@@ -10,16 +10,29 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import type { BannerDto } from "@/api/banners";
 import {
   CategoryChips,
   CategoryChipsSkeleton,
 } from "@/components/home/category-chips";
 import {
-  CategoryRail,
-  CategoryRailSkeleton,
-} from "@/components/home/category-rail";
+  CategorySection,
+  CategorySectionSkeleton,
+} from "@/components/home/category-section";
+import { ComingSoon } from "@/components/home/coming-soon";
+import {
+  CommoditySection,
+  CommoditySectionSkeleton,
+} from "@/components/home/commodity-section";
+import {
+  AisleSectionSkeleton,
+  GroceryAisles,
+  GrocerySection,
+  MoreToExploreSection,
+} from "@/components/home/aisle-section";
 import { Header } from "@/components/home/header";
 import {
+  bannerColour,
   HomeBanners,
   HomeBannersSkeleton,
 } from "@/components/home/home-banners";
@@ -27,10 +40,6 @@ import { PlanSmarter } from "@/components/home/plan-smarter";
 import { HeaderRings } from "@/components/home/header-rings";
 import { ProfileButton } from "@/components/home/profile-button";
 import { SearchBar } from "@/components/home/search-bar";
-import {
-  ServiceGrid,
-  ServiceGridSkeleton,
-} from "@/components/home/service-grid";
 import {
   useFloatingBottomInset,
   useHideBarsOnScroll,
@@ -42,14 +51,11 @@ import {
   sizes,
   space,
 } from "@/constants/tokens";
-import type { HomeFeed } from "@/data/types";
+import type { CategoryChip } from "@/data/types";
 import { useHomeFeed } from "@/hooks/use-home-feed";
 import { gradient } from "@/lib/gradient";
 import { useAppState } from "@/state/app-state";
 import { makeStyles } from '@/theme/theme-provider';
-
-const openCategory = (slug: string) =>
-  router.push({ pathname: "/category/[slug]", params: { slug } });
 
 const headerBackdrop = gradient(headerGradient);
 
@@ -67,6 +73,9 @@ export default function HomeScreen() {
   const [selectedChipId, setSelectedChipId] = useState<string | null>(null);
 
   const activeChipId = selectedChipId ?? feed?.chips[0]?.id ?? "";
+  const activeChip = feed?.chips.find((chip) => chip.id === activeChipId);
+  const showAll = () =>
+    setSelectedChipId(feed?.chips.find((chip) => chip.view === "all")?.id ?? null);
 
   // The header pieces' heights, measured so the rings line up across them.
   // The defaults are close enough for the first paint.
@@ -187,7 +196,9 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.body}>
-          {status === "ready" ? <HomeSections feed={feed} /> : null}
+          {status === "ready" ? (
+            <ChipContent chip={activeChip} onShowAll={showAll} />
+          ) : null}
           {status === "loading" ? <HomeSkeleton /> : null}
           {status === "error" ? <HomeError onRetry={retry} /> : null}
         </View>
@@ -196,35 +207,59 @@ export default function HomeScreen() {
   );
 }
 
-function HomeSections({ feed }: { feed: HomeFeed }) {
+/** What the selected header chip shows: the whole home screen, the grocery aisle, or a coming-soon note. */
+function ChipContent({
+  chip,
+  onShowAll,
+}: {
+  chip: CategoryChip | undefined;
+  onShowAll: () => void;
+}) {
+  switch (chip?.view) {
+    case "grocery":
+      return <GroceryAisles />;
+    case "coming-soon":
+      return (
+        <ComingSoon
+          icon={chip.icon}
+          name={chip.label}
+          blurb={chip.blurb}
+          onBack={onShowAll}
+        />
+      );
+    default:
+      return <HomeSections />;
+  }
+}
+
+/**
+ * Banners, the aisles, the commodities ("Popular in Your Area"), the grocery aisle, Plan smarter,
+ * then the rest of the catalogue ("More to explore"); items no shop stocks yet show as coming soon.
+ * The service grid and the product rails (`feed.services`, `feed.rails`) are hidden, not removed.
+ */
+function HomeSections() {
+  // The category boxes take the colour of the banner in view.
+  const [activeBanner, setActiveBanner] = useState<BannerDto>();
   return (
     <>
       <HomeBanners
         onOpen={(b) =>
           router.push({ pathname: "/banner/[id]", params: { id: b.id } })
         }
+        onActiveChange={setActiveBanner}
       />
-      <ServiceGrid
-        title="What do you need today?"
-        services={feed.services}
-        onSelect={(s) => openCategory(s.id)}
+      <CategorySection
+        tint={activeBanner ? bannerColour(activeBanner) : undefined}
       />
+      <CommoditySection />
+      <GrocerySection />
       <PlanSmarter
         onOpenDietPlanner={() => router.push("/plan/ai-diet-planner")}
         onOpenPlan={(focus) =>
           router.push({ pathname: "/plan", params: { focus } })
         }
       />
-      {feed.rails.map((rail) => (
-        <CategoryRail
-          key={rail.id}
-          rail={rail}
-          onSeeAll={(r) => openCategory(r.id)}
-          onSelectProduct={(p) =>
-            router.push({ pathname: "/product/[id]", params: { id: p.id } })
-          }
-        />
-      ))}
+      <MoreToExploreSection />
     </>
   );
 }
@@ -239,9 +274,9 @@ function HomeSkeleton() {
       accessibilityState={{ busy: true }}
     >
       <HomeBannersSkeleton />
-      <ServiceGridSkeleton />
-      <CategoryRailSkeleton />
-      <CategoryRailSkeleton />
+      <CategorySectionSkeleton />
+      <CommoditySectionSkeleton />
+      <AisleSectionSkeleton />
     </View>
   );
 }

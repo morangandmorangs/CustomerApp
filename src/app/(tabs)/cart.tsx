@@ -7,34 +7,16 @@ import { ScreenScroll } from '@/components/catalog/screen-scroll';
 import { AppText } from '@/components/ui/app-text';
 import { radii, space } from '@/constants/tokens';
 import { formatCurrency } from '@/config/app-config';
-import { useCartDraft } from '@/hooks/use-cart-draft';
+import { useCartRows } from '@/hooks/use-cart-rows';
 import { useAppSelector } from '@/store/hooks';
-import { useProducts } from '@/api/products';
 import { selectIsAuthenticated } from '@/store/slices/auth-slice';
 import { makeStyles, useTheme } from '@/theme/theme-provider';
 
 export default function CartScreen() {
   const styles = useStyles();
   const { palette } = useTheme();
-  const cart = useCartDraft();
+  const { cart, rows, subtotal, isLoading } = useCartRows();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  const { data: products, isLoading } = useProducts();
-
-  const rows = Object.values(cart.lines).flatMap((line) => {
-    const product = products?.find((p) => p.id === line.productId);
-    if (!product) return [];
-    const variant = line.variantId ? product.variants?.find((v) => v.id === line.variantId) : undefined;
-    return [
-      {
-        line,
-        product,
-        price: variant ? variant.price : (product.price ?? 0),
-        stock: variant ? variant.stockCount : (product.stockCount ?? 0),
-        name: variant ? `${product.name}, ${variant.label}` : product.name,
-      },
-    ];
-  });
-  const subtotal = rows.reduce((sum, r) => sum + r.price * r.line.quantity, 0);
 
   const onCheckout = () => {
     // Auth and checkout screens arrive in later slices; routes are untyped until then.
