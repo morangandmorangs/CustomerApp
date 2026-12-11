@@ -1,16 +1,15 @@
 {
   "expo": {
     "name": "Local Mart",
-    "slug": "CustomerApp",
+    "slug": "LocalMart",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "customerapp",
+    "scheme": "localmart",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.localmart.customer",
-      "googleServicesFile": "./GoogleService-Info.plist"
+      "bundleIdentifier": "com.localmart.customer"
     },
     "android": {
       "adaptiveIcon": {
@@ -20,6 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.localmart.customer",
+      "versionCode": 1,
       "googleServicesFile": "./google-services.json",
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",

@@ -1,11 +1,13 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { StatusBar } from 'expo-status-bar';
 
+import { useDeleteAccount } from '@/api/customer';
+import { errorMessage } from '@/api/errors';
 import { queryClient } from '@/api/query-client';
 import { CenteredRings } from '@/components/home/header-rings';
 import { MenuCard, MenuRow, QuickTile, RadioRow } from '@/components/profile/menu';
@@ -44,6 +46,29 @@ export default function ProfileScreen() {
     // The store's sign-out listener also clears the query cache; do it here too so it is immediate.
     dispatch(logout());
     queryClient.clear();
+  }
+
+  const deleteAccount = useDeleteAccount();
+
+  function confirmDelete() {
+    const title = 'Delete your account?';
+    const body =
+      'Your profile, addresses and sign-in are deleted for good. Past orders are kept for our records without your address. This cannot be undone.';
+    const run = () =>
+      deleteAccount.mutate(undefined, {
+        onSuccess: signOut,
+        onError: (error) => showToast(errorMessage(error, 'Could not delete your account. Try again.')),
+      });
+
+    // Alert.alert is a no-op on web, so ask with the browser's own dialog there.
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n\n${body}`)) run();
+      return;
+    }
+    Alert.alert(title, body, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: run },
+    ]);
   }
 
   function shareApp() {
@@ -131,6 +156,11 @@ export default function ProfileScreen() {
           {customer ? (
             <MenuCard>
               <MenuRow icon="log-out" label="Log out" onPress={signOut} />
+              <MenuRow
+                icon="trash-2"
+                label={deleteAccount.isPending ? 'Deleting account…' : 'Delete account'}
+                onPress={deleteAccount.isPending ? () => {} : confirmDelete}
+              />
             </MenuCard>
           ) : null}
         </View>

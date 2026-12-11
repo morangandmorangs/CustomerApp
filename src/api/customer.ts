@@ -124,6 +124,13 @@ export function useUpdateProfile() {
   });
 }
 
+/** Deletes the account and its personal data. The server refuses (409) while an order is in progress. */
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: async () => apiRequest<Envelope<null>>('/customers/me', { method: 'DELETE' }),
+  });
+}
+
 export function useAddAddress() {
   const queryClient = useQueryClient();
   return useMutation({

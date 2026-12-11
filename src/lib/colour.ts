@@ -37,7 +37,7 @@ export const isHexColour = (value: string | undefined): value is string =>
  * A picture banner's colours from its colour (`BannerDto.color`): dark text, green
  * tag and button on a light colour, white text, amber tag and white button on a dark
  * one, whichever reads better. The softer description colour only where it still
- * reads at 4.5:1. localMart-SuperAdmin's `pictureBannerLook` mirrors this.
+ * reads at 4.5:1. localMart-Admin's `pictureBannerLook` mirrors this.
  */
 export function pictureBannerLook(color?: string) {
   const background = isHexColour(color) ? color : bannerPhoto.scrim;
@@ -59,7 +59,7 @@ type TextLook = { ink: string; inkMuted: string; button: string; buttonInk: stri
 /**
  * A banner's look with the admin's own colours (title, description, button)
  * over the automatic ones. The button's label stays automatic, dark or white
- * for the button colour. localMart-SuperAdmin's `withAdminColours` mirrors this.
+ * for the button colour. localMart-Admin's `withAdminColours` mirrors this.
  */
 export function withAdminColours<T extends TextLook>(
   look: T,
