@@ -6,6 +6,8 @@ export const mockHomeFeed: HomeFeed = {
   chips: [
     { id: 'all', label: 'All', icon: 'layout-grid', view: 'all' },
     { id: 'grocery', label: 'Grocery', icon: 'shopping-basket', view: 'grocery' },
+    { id: 'events', label: 'Events', icon: 'party-popper', view: 'events' },
+    { id: 'services', label: 'Services', icon: 'wrench', view: 'services' },
     {
       id: 'local-ride',
       label: 'Local Ride',

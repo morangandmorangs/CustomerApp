@@ -8,7 +8,7 @@ import type { ServiceTintKey, TileTintKey } from '@/constants/tokens';
  * aisle by section (`grocery`), or a note that the service is on its way
  * (`coming-soon`, with the chip's `blurb`).
  */
-export type ChipView = 'all' | 'grocery' | 'coming-soon';
+export type ChipView = 'all' | 'grocery' | 'events' | 'services' | 'coming-soon';
 
 export type CategoryChip = {
   id: string;

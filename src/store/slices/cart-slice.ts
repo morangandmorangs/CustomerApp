@@ -33,13 +33,21 @@ const cartSlice = createSlice({
       }
       state.lines[key] = { productId, variantId, quantity: next };
     },
+    /** Adds a whole quantity at once (bulk and event orders), capped at the stock on hand. */
+    addQuantity(state, action: PayloadAction<{ productId: string; quantity: number; max: number; variantId?: string }>) {
+      const { productId, quantity, max, variantId } = action.payload;
+      const key = lineKey(productId, variantId);
+      const next = Math.min(max, (state.lines[key]?.quantity ?? 0) + quantity);
+      if (next <= 0) return;
+      state.lines[key] = { productId, variantId, quantity: next };
+    },
     clearCart(state) {
       state.lines = {};
     },
   },
 });
 
-export const { increment, decrement, clearCart } = cartSlice.actions;
+export const { increment, decrement, addQuantity, clearCart } = cartSlice.actions;
 
 type WithCart = { cart: CartState };
 
