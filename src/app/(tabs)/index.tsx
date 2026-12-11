@@ -20,6 +20,8 @@ import {
   CategorySectionSkeleton,
 } from "@/components/home/category-section";
 import { ComingSoon } from "@/components/home/coming-soon";
+import { EventPlanner } from "@/components/home/event-planner";
+import { ServicesHub } from "@/components/home/services-hub";
 import {
   CommoditySection,
   CommoditySectionSkeleton,
@@ -218,6 +220,10 @@ function ChipContent({
   switch (chip?.view) {
     case "grocery":
       return <GroceryAisles />;
+    case "events":
+      return <EventPlanner />;
+    case "services":
+      return <ServicesHub />;
     case "coming-soon":
       return (
         <ComingSoon
