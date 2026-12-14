@@ -56,6 +56,7 @@ import {
 import type { CategoryChip } from "@/data/types";
 import { useHomeFeed } from "@/hooks/use-home-feed";
 import { gradient } from "@/lib/gradient";
+import { useSelectedAddress } from "@/hooks/use-selected-address";
 import { useAppState } from "@/state/app-state";
 import { makeStyles } from '@/theme/theme-provider';
 
@@ -69,7 +70,12 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const bottomInset = useFloatingBottomInset();
   const hideBarsOnScroll = useHideBarsOnScroll();
-  const { address, walletBalance } = useAppState();
+  const { walletBalance } = useAppState();
+  const { isAuthenticated, selected } = useSelectedAddress();
+  // The saved address orders go to; before there is one, the header invites the customer to add it.
+  const address = selected
+    ? { label: selected.label, line: `${selected.line1}, ${selected.city}` }
+    : { label: isAuthenticated ? 'Add address' : 'Set location', line: 'Where should we deliver?' };
   const { status, feed, retry } = useHomeFeed();
   const [query, setQuery] = useState("");
   const [selectedChipId, setSelectedChipId] = useState<string | null>(null);

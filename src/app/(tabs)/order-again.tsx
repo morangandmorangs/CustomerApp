@@ -13,24 +13,46 @@ import { useProducts } from '@/api/products';
 import { selectIsAuthenticated } from '@/store/slices/auth-slice';
 import { makeStyles, useTheme } from '@/theme/theme-provider';
 
-/** Status is always spelled out, never colour alone. */
-const STATUS_LABEL: Record<OrderStatus, string> = {
-  placed: 'Placed. Waiting for the shop',
-  accepted: 'Accepted by the shop',
-  packing: 'Being packed',
-  ready: 'Packed. Waiting for a driver',
-  out_for_delivery: 'On the way',
-  delivered: 'Delivered',
-  rejected: 'The shop could not take this order',
+/** Status is always spelled out, never colour alone. `tone` only decides how the pill is drawn. */
+const STATUS: Record<OrderStatus, { label: string; detail: string; tone: 'active' | 'done' | 'problem' }> = {
+  awaiting_payment: { label: 'Payment pending', detail: 'Finish paying to send this order to the shop', tone: 'active' },
+  placed: { label: 'Placed', detail: 'Waiting for the shop to accept', tone: 'active' },
+  accepted: { label: 'Accepted', detail: 'The shop is getting it ready', tone: 'active' },
+  packing: { label: 'Packing', detail: 'The shop is packing your order', tone: 'active' },
+  ready: { label: 'Ready', detail: 'Packed. Waiting for a delivery partner', tone: 'active' },
+  out_for_delivery: { label: 'On the way', detail: 'Your delivery partner is bringing it', tone: 'active' },
+  delivered: { label: 'Delivered', detail: 'Delivered to your door', tone: 'done' },
+  rejected: { label: 'Not accepted', detail: 'The shop could not take this order', tone: 'problem' },
+  cancelled: { label: 'Cancelled', detail: 'Payment was not completed', tone: 'problem' },
 };
+
+/** Orders still moving towards the door; everything else is history. */
+const IN_PROGRESS: OrderStatus[] = ['awaiting_payment', 'placed', 'accepted', 'packing', 'ready', 'out_for_delivery'];
 
 /** New orders move through the shop and driver quickly, so keep this list fresh while it is on screen. */
 const POLL_MS = 20_000;
+
+const placedAt = (iso: string) =>
+  new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+function StatusPill({ status }: { status: OrderStatus }) {
+  const styles = useStyles();
+  const { label, tone } = STATUS[status];
+  return (
+    <View style={[styles.pill, tone === 'active' && styles.pillActive, tone === 'problem' && styles.pillProblem]}>
+      <AppText variant="pill" color={tone === 'active' ? 'brand' : tone === 'problem' ? 'badge' : 'textMuted'}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
 
 function OrderCard({ order }: { order: OrderDto }) {
   const styles = useStyles();
   const cart = useCartDraft();
   const { data: products } = useProducts();
+  const { detail } = STATUS[order.status];
+  const itemCount = order.items.reduce((sum, i) => sum + i.quantity, 0);
 
   /** Puts the order's items back in the cart, capped at what is in stock now. */
   function orderAgain() {
@@ -46,23 +68,36 @@ function OrderCard({ order }: { order: OrderDto }) {
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <AppText variant="cardTitle">#{order.number}</AppText>
+        <View style={styles.headText}>
+          <AppText variant="cardTitle">Order #{order.number}</AppText>
+          <AppText variant="caption" color="textMuted">
+            {placedAt(order.createdAt)}
+            {order.merchant ? ` · ${order.merchant.name}` : ''}
+          </AppText>
+        </View>
+        <StatusPill status={order.status} />
+      </View>
+
+      <AppText variant="body" color={STATUS[order.status].tone === 'problem' ? 'badge' : 'text'}>
+        {detail}
+      </AppText>
+
+      <View style={styles.items}>
+        {order.items.map((i, idx) => (
+          <AppText key={`${i.productId}-${i.variantId ?? ''}-${idx}`} variant="body" color="textMuted">
+            {i.quantity} × {i.name}
+          </AppText>
+        ))}
+      </View>
+
+      <View style={styles.foot}>
+        <AppText variant="caption" color="textMuted">
+          {itemCount} {itemCount === 1 ? 'item' : 'items'}
+        </AppText>
         <AppText variant="cardTitle">{formatCurrency(order.total)}</AppText>
       </View>
-      {order.merchant ? (
-        <AppText variant="caption" color="textMuted">
-          {order.merchant.name}
-        </AppText>
-      ) : null}
-      <AppText variant="body" color={order.status === 'rejected' ? 'badge' : 'brand'}>
-        {STATUS_LABEL[order.status]}
-      </AppText>
-      {order.items.map((i, idx) => (
-        <AppText key={`${i.productId}-${i.variantId ?? ''}-${idx}`} variant="body" color="textMuted">
-          {i.quantity} × {i.name}
-        </AppText>
-      ))}
-      {order.status === 'delivered' || order.status === 'rejected' ? (
+
+      {order.status === 'delivered' || order.status === 'rejected' || order.status === 'cancelled' ? (
         <PrimaryButton label="Order again" variant="outline" onPress={orderAgain} />
       ) : null}
     </View>
@@ -76,6 +111,10 @@ export default function OrderAgainScreen() {
     enabled: isAuthenticated,
     refetchInterval: POLL_MS,
   });
+
+  // Newest first within each group (the server already sorts them so).
+  const inProgress = orders?.filter((o) => IN_PROGRESS.includes(o.status)) ?? [];
+  const past = orders?.filter((o) => !IN_PROGRESS.includes(o.status)) ?? [];
 
   return (
     <ScreenScroll insetTop>
@@ -100,7 +139,24 @@ export default function OrderAgainScreen() {
           No orders yet. They show up here once you place one.
         </AppText>
       ) : (
-        orders.map((o) => <OrderCard key={o.id} order={o} />)
+        <>
+          {inProgress.length > 0 ? (
+            <>
+              <AppText variant="h2">In progress</AppText>
+              {inProgress.map((o) => (
+                <OrderCard key={o.id} order={o} />
+              ))}
+            </>
+          ) : null}
+          {past.length > 0 ? (
+            <>
+              <AppText variant="h2">Past orders</AppText>
+              {past.map((o) => (
+                <OrderCard key={o.id} order={o} />
+              ))}
+            </>
+          ) : null}
+        </>
       )}
     </ScreenScroll>
   );
@@ -115,5 +171,24 @@ const useStyles = makeStyles((palette) => StyleSheet.create({
     padding: space.lg,
     gap: space.xs,
   },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.sm },
+  headText: { flex: 1, gap: 2 },
+  pill: {
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xxs,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: palette.border,
+  },
+  pillActive: { backgroundColor: palette.brandTint, borderColor: palette.brandTint },
+  pillProblem: { borderColor: palette.badge },
+  items: { gap: 2, paddingVertical: space.xs },
+  foot: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: space.xs,
+    borderTopWidth: 1,
+    borderTopColor: palette.border,
+  },
 }));

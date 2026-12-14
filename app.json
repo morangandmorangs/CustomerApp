@@ -47,6 +47,7 @@
         }
       ],
       "expo-secure-store",
+      ["expo-notifications", { "defaultChannel": "orders", "color": "#1B5E35" }],
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
       [

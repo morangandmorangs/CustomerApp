@@ -35,7 +35,7 @@ export type NewAddress = Omit<AddressDto, 'id' | 'location'> & Partial<DoorFix>;
 
 export type PaymentMethod = 'gpay' | 'phonepe';
 
-export type OrderStatus = 'placed' | 'accepted' | 'packing' | 'ready' | 'out_for_delivery' | 'delivered' | 'rejected';
+export type OrderStatus = 'awaiting_payment' | 'cancelled' | 'placed' | 'accepted' | 'packing' | 'ready' | 'out_for_delivery' | 'delivered' | 'rejected';
 
 export type OrderDto = {
   id: string;

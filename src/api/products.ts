@@ -29,6 +29,8 @@ type ProductsEnvelope = {
 export type ProductFilter = {
   category?: string;
   subCategory?: string;
+  /** Case-insensitive match on the product name. */
+  search?: string;
   /** "true" keeps sold-out items in the list even once the catalogue is live. */
   includeSoldOut?: 'true';
 };
@@ -43,6 +45,6 @@ async function fetchProducts(filter: ProductFilter, signal?: AbortSignal): Promi
   return res.data.map((p) => ({ ...p, showStock: res.meta?.showStock ?? false }));
 }
 
-export function useProducts(filter: ProductFilter = {}) {
-  return useQuery({ queryKey: productKeys.list(filter), queryFn: ({ signal }) => fetchProducts(filter, signal) });
+export function useProducts(filter: ProductFilter = {}, options: { enabled?: boolean } = {}) {
+  return useQuery({ queryKey: productKeys.list(filter), queryFn: ({ signal }) => fetchProducts(filter, signal), ...options });
 }

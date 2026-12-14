@@ -17,6 +17,7 @@ import { PrimaryButton } from '@/components/ui/primary-button';
 import { Toast, useToast } from '@/components/ui/toast';
 import { headerGradient, radii, space } from '@/constants/tokens';
 import { gradient } from '@/lib/gradient';
+import { unregisterDevice } from '@/lib/push';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { logout, selectCurrentCustomer } from '@/store/slices/auth-slice';
 import { makeStyles, useTheme, type ThemeMode } from '@/theme/theme-provider';
@@ -42,7 +43,9 @@ export default function ProfileScreen() {
   const soon = (label: string) => () => showToast(`${label} is coming soon`);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-  function signOut() {
+  async function signOut() {
+    // First, while still signed in: stop this customer's alerts reaching this phone.
+    await unregisterDevice();
     // The store's sign-out listener also clears the query cache; do it here too so it is immediate.
     dispatch(logout());
     queryClient.clear();
@@ -135,7 +138,7 @@ export default function ProfileScreen() {
               <MenuCard title="Your information">
                 <MenuRow icon="user-pen" label="Edit profile" onPress={() => router.push('/profile/edit')} />
                 <MenuRow icon="book-open" label="Address book" onPress={() => router.push('/address')} />
-                <MenuRow icon="heart" label="Your wishlist" onPress={soon('Wishlist')} />
+                <MenuRow icon="heart" label="Favourite shops" onPress={() => router.push('/shops' as never)} />
               </MenuCard>
 
               <MenuCard title="Payment and coupons">

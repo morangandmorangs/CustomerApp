@@ -14,6 +14,8 @@ type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
   params?: Record<string, string | undefined>;
+  /** Extra request headers, e.g. `Idempotency-Key`. */
+  headers?: Record<string, string>;
   signal?: AbortSignal;
 };
 
@@ -21,13 +23,13 @@ type RequestOptions = {
  * The one place that talks to localMart-BE: adds the bearer token, parses JSON and throws an ApiError on
  * failure. An auth-expiry error code signs the customer out. Query functions and mutations call this.
  */
-export async function apiRequest<T>(path: string, { method = 'GET', body, params, signal }: RequestOptions = {}): Promise<T> {
+export async function apiRequest<T>(path: string, { method = 'GET', body, params, headers: extraHeaders, signal }: RequestOptions = {}): Promise<T> {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params ?? {})) if (value !== undefined) query.set(key, value);
   const queryString = query.toString();
   const url = `${appConfig.apiUrl}${path}${queryString ? `?${queryString}` : ''}`;
 
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json', ...extraHeaders };
   const token = selectToken(store.getState());
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';

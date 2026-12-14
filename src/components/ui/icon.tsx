@@ -203,9 +203,11 @@ type IconProps = {
   /** A palette token, or a raw color from a tint table in tokens.ts. */
   color?: PaletteColor | (string & {});
   strokeWidth?: number;
+  /** Fill the shape with the colour, e.g. a marked heart. */
+  filled?: boolean;
 };
 
-export function Icon({ name, size = 24, color = 'text', strokeWidth = sizes.iconStroke }: IconProps) {
+export function Icon({ name, size = 24, color = 'text', strokeWidth = sizes.iconStroke, filled = false }: IconProps) {
   const { palette } = useTheme();
   const Component = icons[name];
   const resolved = color in palette ? palette[color as PaletteColor] : color;
@@ -213,6 +215,7 @@ export function Icon({ name, size = 24, color = 'text', strokeWidth = sizes.icon
     <Component
       size={size}
       color={resolved}
+      fill={filled ? resolved : 'none'}
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"

@@ -19,7 +19,10 @@ import { PersistGate } from 'redux-persist/integration/react';
 
 import { queryClient } from '@/api/query-client';
 import { typography } from '@/constants/tokens';
+import { usePushRegistration } from '@/lib/push';
 import { AppStateProvider } from '@/state/app-state';
+import { useAppSelector } from '@/store/hooks';
+import { selectIsAuthenticated } from '@/store/slices/auth-slice';
 import { persistor, store } from '@/store/store';
 import { WebFrame } from '@/components/web-frame';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
@@ -29,6 +32,7 @@ SplashScreen.preventAutoHideAsync();
 /** The navigator, themed. It sits inside ThemeProvider so a change of mode repaints it. */
 function RootStack() {
   const { scheme, palette } = useTheme();
+  usePushRegistration(useAppSelector(selectIsAuthenticated));
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
     ...base,

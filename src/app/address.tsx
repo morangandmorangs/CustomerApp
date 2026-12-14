@@ -8,8 +8,9 @@ import { Icon } from '@/components/ui/icon';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { TextField } from '@/components/ui/text-field';
 import { radii, space } from '@/constants/tokens';
-import { useAddAddress, useAddresses, usePinAddress, type DoorFix } from '@/api/customer';
+import { useAddAddress, usePinAddress, type DoorFix } from '@/api/customer';
 import { ApiError, errorMessage } from '@/api/errors';
+import { useSelectedAddress } from '@/hooks/use-selected-address';
 import { readDoorFix } from '@/lib/door-pin';
 import { useAppSelector } from '@/store/hooks';
 import { selectIsAuthenticated } from '@/store/slices/auth-slice';
@@ -25,7 +26,7 @@ export default function AddressScreen() {
   const styles = useStyles();
   const { palette } = useTheme();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  const { data: addresses, isLoading } = useAddresses({ enabled: isAuthenticated });
+  const { addresses, selected, select, isLoading } = useSelectedAddress();
   const addAddress = useAddAddress();
   const pinAddress = usePinAddress();
   const saving = addAddress.isPending;
@@ -70,7 +71,9 @@ export default function AddressScreen() {
   async function save() {
     setError(null);
     try {
-      await addAddress.mutateAsync({ ...form, ...pin });
+      const saved = await addAddress.mutateAsync({ ...form, ...pin });
+      // A new address is where the customer is, so deliver there.
+      select(saved.id);
       setForm(blank);
       setPin(null);
     } catch (e) {
@@ -89,10 +92,22 @@ export default function AddressScreen() {
       ) : addresses && addresses.length > 0 ? (
         addresses.map((a) => (
           <View key={a.id} style={styles.card}>
-            <AppText variant="cardTitle">{a.label}</AppText>
+            <View style={styles.titleRow}>
+              <AppText variant="cardTitle" style={styles.fill}>
+                {a.label}
+              </AppText>
+              {a.id === selected?.id ? (
+                <AppText variant="labelSelected" color="brand">
+                  Delivering here
+                </AppText>
+              ) : null}
+            </View>
             <AppText variant="body" color="textMuted">
               {a.line1}, {a.city}, {a.state} {a.pincode}
             </AppText>
+            {a.id !== selected?.id ? (
+              <PrimaryButton label="Deliver here" variant="outline" onPress={() => select(a.id)} />
+            ) : null}
             {a.location ? (
               <View style={styles.pinned}>
                 <Icon name="map-pin" size={16} color="positive" />
@@ -158,6 +173,7 @@ const useStyles = makeStyles((palette) => StyleSheet.create({
     padding: space.lg,
     gap: space.xs,
   },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   pinned: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   fill: { flex: 1, minWidth: 0 },
 }));
