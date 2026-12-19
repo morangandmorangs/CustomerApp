@@ -24,7 +24,7 @@ const SUBTITLE = 'Fresh picks from nearby shops';
 type Offer = {
   commodity: Commodity;
   name: string;
-  image: string | number;
+  image?: string | number;
   variantId?: string;
   unit: string;
   /** Absent while the product is sold out or missing from the catalogue. */
@@ -34,7 +34,7 @@ type Offer = {
 };
 
 function offerOf(commodity: Commodity, product: ProductDto | undefined): Offer {
-  const fallback = { commodity, name: commodity.name, image: commodity.image, unit: COMMODITY_UNIT, stock: 0, showStock: false };
+  const fallback = { commodity, name: commodity.name, unit: COMMODITY_UNIT, stock: 0, showStock: false };
   if (!product) return fallback;
   const base = { ...fallback, name: product.name, image: product.image, showStock: product.showStock };
   const variants = product.variants ?? [];
@@ -58,7 +58,8 @@ export function CommoditySection() {
   if (isLoading) return <CommoditySectionSkeleton />;
 
   const byId = new Map((data ?? []).map((p) => [p.id, p]));
-  const offers = COMMODITIES.map((c) => offerOf(c, byId.get(c.productId)));
+  // Only products an admin has added; nothing is shown for a commodity missing from the catalogue.
+  const offers = COMMODITIES.filter((c) => byId.has(c.productId)).map((c) => offerOf(c, byId.get(c.productId)));
   // The main product leads the rail.
   const ordered = [...offers.filter((o) => o.commodity.main), ...offers.filter((o) => !o.commodity.main)];
 
@@ -131,7 +132,7 @@ function CommodityCard({ offer }: { offer: Offer }) {
         accessibilityLabel={commodity.main ? `${offer.name}, main product` : offer.name}
         className="active:opacity-80">
         <View style={styles.media}>
-          {imageFailed ? (
+          {imageFailed || !offer.image ? (
             <Icon name={commodity.icon} size={32} color="brand" />
           ) : (
             <Image

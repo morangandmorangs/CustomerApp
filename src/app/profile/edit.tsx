@@ -7,6 +7,7 @@ import { PrimaryButton } from '@/components/ui/primary-button';
 import { TextField } from '@/components/ui/text-field';
 import { useUpdateProfile } from '@/api/customer';
 import { errorMessage } from '@/api/errors';
+import { lengthError, nameError, tidy } from '@/lib/validation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectCurrentCustomer, updateCustomer } from '@/store/slices/auth-slice';
 
@@ -36,7 +37,7 @@ export default function EditProfileScreen() {
   async function save() {
     setMessage(null);
     try {
-      const saved = await update.mutateAsync({ name: name.trim(), area: area.trim() });
+      const saved = await update.mutateAsync({ name: tidy(name), area: tidy(area) });
       dispatch(updateCustomer({ name: saved.name, area: saved.area }));
       setMessage({ text: 'Saved.', ok: true });
     } catch (e) {
@@ -53,14 +54,14 @@ export default function EditProfileScreen() {
         {customer.phoneNumber}
       </AppText>
 
-      <TextField label="Name" value={name} onChangeText={setName} autoCapitalize="words" />
-      <TextField label="Delivery area" value={area} onChangeText={setArea} autoCapitalize="words" />
+      <TextField label="Name" value={name} onChangeText={setName} autoCapitalize="words" autoComplete="name" maxLength={80} error={nameError(name)} />
+      <TextField label="Delivery area" value={area} onChangeText={setArea} autoCapitalize="words" maxLength={60} error={lengthError(area, 2, 60, 'The area')} />
       {message ? (
         <AppText variant="caption" color={message.ok ? 'brand' : 'badge'} accessibilityRole="alert">
           {message.text}
         </AppText>
       ) : null}
-      <PrimaryButton label="Save" onPress={save} loading={update.isPending} />
+      <PrimaryButton label="Save" onPress={save} loading={update.isPending} disabled={name.trim() === '' || nameError(name) !== null || lengthError(area, 2, 60, 'The area') !== null} />
     </ScreenScroll>
   );
 }

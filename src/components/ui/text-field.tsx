@@ -5,7 +5,7 @@ import { radii, sizes, space, typography } from '@/constants/tokens';
 import { AppText } from './app-text';
 import { makeStyles, useTheme } from '@/theme/theme-provider';
 
-export function TextField({ label, ...rest }: TextInputProps & { label: string }) {
+export function TextField({ label, prefix, error, ...rest }: TextInputProps & { label: string; prefix?: string; error?: string | null }) {
   const styles = useStyles();
   const { palette } = useTheme();
   return (
@@ -13,28 +13,47 @@ export function TextField({ label, ...rest }: TextInputProps & { label: string }
       <AppText variant="label" color="textMuted">
         {label}
       </AppText>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={palette.textMuted}
-        style={styles.input}
-        autoCapitalize="none"
-        autoCorrect={false}
-        {...rest}
-      />
+      <View style={[styles.row, error ? styles.rowError : null]}>
+        {prefix ? (
+          <AppText variant="body" color="textMuted">
+            {prefix}
+          </AppText>
+        ) : null}
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor={palette.textMuted}
+          style={styles.input}
+          autoCapitalize="none"
+          autoCorrect={false}
+          {...rest}
+        />
+      </View>
+      {error ? (
+        <AppText variant="caption" color="badge" accessibilityRole="alert">
+          {error}
+        </AppText>
+      ) : null}
     </View>
   );
 }
 
 const useStyles = makeStyles((palette) => StyleSheet.create({
   wrap: { gap: space.xs },
-  input: {
-    ...typography.search,
-    minHeight: sizes.touch,
-    paddingHorizontal: space.md,
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: space.md,
     borderRadius: radii.search,
     borderWidth: 1,
     borderColor: palette.border,
     backgroundColor: palette.surface,
+  },
+  rowError: { borderColor: palette.badge },
+  input: {
+    ...typography.search,
+    flex: 1,
+    minHeight: sizes.touch,
+    paddingHorizontal: space.md,
     color: palette.text,
   },
 }));

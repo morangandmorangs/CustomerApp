@@ -21,6 +21,8 @@ export function useCartRows() {
         price: variant ? variant.price : (product.price ?? 0),
         stock: variant ? variant.stockCount : (product.stockCount ?? 0),
         name: variant ? `${product.name}, ${variant.label}` : product.name,
+        /** The size or pack, e.g. "1 kg"; absent for a product sold as one thing. */
+        unit: variant?.label ?? product.pack,
       },
     ];
   });

@@ -6,10 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { appConfig } from '@/config/app-config';
 import { space } from '@/constants/tokens';
 import { useAppSelector } from '@/store/hooks';
-import { selectTotalItems } from '@/store/slices/cart-slice';
+import { selectCartLines, selectTotalItems } from '@/store/slices/cart-slice';
 import { useAppState } from '@/state/app-state';
 
 import { BottomNav } from './bottom-nav';
+import { CartSummaryNav } from './cart-summary-nav';
 import { FreeDeliveryBar } from './free-delivery-bar';
 
 /** Space screens must leave at the bottom of their scroll content so nothing hides behind the bars. */
@@ -47,6 +48,9 @@ export function FloatingBottomAreaProvider({ children }: { children: ReactNode }
   const pathname = usePathname();
   const { deliveryBarDismissed, dismissDeliveryBar } = useAppState();
   const cartCount = useAppSelector(selectTotalItems);
+  const cartLines = useAppSelector(selectCartLines);
+  // The cart as it was when the shopper asked for the tabs back; any change to it brings the summary back.
+  const [tabsShownFor, setTabsShownFor] = useState<typeof cartLines | null>(null);
   const [areaHeight, setAreaHeight] = useState(0);
   const [slide] = useState(() => new Animated.Value(0));
   const hidden = useRef(false);
@@ -54,8 +58,11 @@ export function FloatingBottomAreaProvider({ children }: { children: ReactNode }
 
   const bottomOffset = Math.max(insets.bottom, space.floatingMargin);
   const showDeliveryBar = pathname === '/' && !deliveryBarDismissed;
+  // A filled cart swaps the tabs for its summary, except on the Cart tab, whose own Place Order button takes the place.
+  const onFilledCart = pathname === '/cart' && cartCount > 0;
+  const showCartSummary = cartCount > 0 && tabsShownFor !== cartLines;
 
-  const hideDistance = areaHeight + bottomOffset + space.lg;
+  const hideDistance = onFilledCart ? 0 : areaHeight + bottomOffset + space.lg;
 
   const setHidden = useCallback(
     (next: boolean) => {
@@ -97,18 +104,24 @@ export function FloatingBottomAreaProvider({ children }: { children: ReactNode }
   return (
     <FloatingInsetContext value={hideDistance}>
       <ScrollContext value={onScroll}>{children}</ScrollContext>
-      <Animated.View
-        pointerEvents="box-none"
-        onLayout={(e) => setAreaHeight(e.nativeEvent.layout.height)}
-        style={[styles.area, { bottom: bottomOffset, transform: [{ translateY: slide }] }]}>
-        {showDeliveryBar ? (
-          <FreeDeliveryBar
-            threshold={appConfig.freeDeliveryThreshold}
-            onDismiss={dismissDeliveryBar}
-          />
-        ) : null}
-        <BottomNav cartCount={cartCount} />
-      </Animated.View>
+      {onFilledCart ? null : (
+        <Animated.View
+          pointerEvents="box-none"
+          onLayout={(e) => setAreaHeight(e.nativeEvent.layout.height)}
+          style={[styles.area, { bottom: bottomOffset, transform: [{ translateY: slide }] }]}>
+          {showDeliveryBar ? (
+            <FreeDeliveryBar
+              threshold={appConfig.freeDeliveryThreshold}
+              onDismiss={dismissDeliveryBar}
+            />
+          ) : null}
+          {showCartSummary ? (
+            <CartSummaryNav onShowTabs={() => setTabsShownFor(cartLines)} />
+          ) : (
+            <BottomNav cartCount={cartCount} />
+          )}
+        </Animated.View>
+      )}
     </FloatingInsetContext>
   );
 }

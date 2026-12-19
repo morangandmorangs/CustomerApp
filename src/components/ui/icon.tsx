@@ -80,6 +80,7 @@ import {
   X,
   ArrowLeft,
   BookOpen,
+  ChevronLeft,
   ChevronRight,
   ChevronUp,
   CreditCard,
@@ -91,6 +92,7 @@ import {
   Share2,
   UserPen,
   ShieldCheck,
+  Truck,
   Zap,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -180,6 +182,7 @@ const icons = {
   wrench: Wrench,
   'arrow-left': ArrowLeft,
   'book-open': BookOpen,
+  'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
   'chevron-up': ChevronUp,
   'credit-card': CreditCard,
@@ -191,11 +194,15 @@ const icons = {
   'share-2': Share2,
   'user-pen': UserPen,
   'shield-check': ShieldCheck,
+  truck: Truck,
   'zap': Zap,
   x: X,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
+
+/** True for a name in the registry, e.g. one the admin typed for a category. */
+export const isIconName = (name: string): name is IconName => Object.hasOwn(icons, name);
 
 type IconProps = {
   name: IconName;

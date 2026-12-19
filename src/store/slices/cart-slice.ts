@@ -41,13 +41,17 @@ const cartSlice = createSlice({
       if (next <= 0) return;
       state.lines[key] = { productId, variantId, quantity: next };
     },
+    /** Drops a whole line, whatever its quantity. */
+    removeLine(state, action: PayloadAction<{ productId: string; variantId?: string }>) {
+      delete state.lines[lineKey(action.payload.productId, action.payload.variantId)];
+    },
     clearCart(state) {
       state.lines = {};
     },
   },
 });
 
-export const { increment, decrement, addQuantity, clearCart } = cartSlice.actions;
+export const { increment, decrement, addQuantity, removeLine, clearCart } = cartSlice.actions;
 
 type WithCart = { cart: CartState };
 

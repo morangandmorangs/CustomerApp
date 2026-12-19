@@ -1,9 +1,9 @@
 import { getApps, initializeApp } from 'firebase/app';
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 
-import { isDevLoginEnabled, otpErrorMessage, toE164, type OtpChallenge } from './phone-auth-shared';
+import { otpErrorMessage, toE164, type OtpChallenge } from './phone-auth-shared';
 
-export { isDevLoginEnabled, otpErrorMessage, toE164 };
+export { otpErrorMessage, toE164 };
 export type { OtpChallenge };
 
 const firebaseConfig = {

@@ -85,6 +85,7 @@ export default function ShopsScreen() {
           placeholderTextColor={palette.textMuted}
           accessibilityLabel="Search shops"
           returnKeyType="search"
+          maxLength={60}
           autoCorrect={false}
           style={styles.searchInput}
         />

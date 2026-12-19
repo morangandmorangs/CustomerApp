@@ -12,6 +12,7 @@ import { useAddAddress, usePinAddress, type DoorFix } from '@/api/customer';
 import { ApiError, errorMessage } from '@/api/errors';
 import { useSelectedAddress } from '@/hooks/use-selected-address';
 import { readDoorFix } from '@/lib/door-pin';
+import { lengthError, pincodeError, placeError, tidy } from '@/lib/validation';
 import { useAppSelector } from '@/store/hooks';
 import { selectIsAuthenticated } from '@/store/slices/auth-slice';
 import { makeStyles, useTheme } from '@/theme/theme-provider';
@@ -52,7 +53,14 @@ export default function AddressScreen() {
   }
 
   const set = (key: keyof typeof blank) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
-  const complete = Object.values(form).every((v) => v.trim() !== '');
+  const errors = {
+    label: lengthError(form.label, 2, 30, 'The label'),
+    line1: lengthError(form.line1, 5, 200, 'The address'),
+    city: placeError(form.city, 'The city'),
+    state: placeError(form.state, 'The state'),
+    pincode: pincodeError(form.pincode),
+  };
+  const complete = Object.values(form).every((v) => v.trim() !== '') && Object.values(errors).every((e) => e === null);
 
   async function locate(target: string) {
     setLocating(target);
@@ -71,7 +79,7 @@ export default function AddressScreen() {
   async function save() {
     setError(null);
     try {
-      const saved = await addAddress.mutateAsync({ ...form, ...pin });
+      const saved = await addAddress.mutateAsync({ label: tidy(form.label), line1: tidy(form.line1), city: tidy(form.city), state: tidy(form.state), pincode: form.pincode, ...pin });
       // A new address is where the customer is, so deliver there.
       select(saved.id);
       setForm(blank);
@@ -138,11 +146,11 @@ export default function AddressScreen() {
       ) : null}
 
       <AppText variant="h2">Add an address</AppText>
-      <TextField label="Label (Home, Work)" value={form.label} onChangeText={set('label')} autoCapitalize="words" />
-      <TextField label="Address" value={form.line1} onChangeText={set('line1')} autoCapitalize="sentences" />
-      <TextField label="City" value={form.city} onChangeText={set('city')} autoCapitalize="words" />
-      <TextField label="State" value={form.state} onChangeText={set('state')} autoCapitalize="words" />
-      <TextField label="Pincode" value={form.pincode} onChangeText={set('pincode')} keyboardType="number-pad" maxLength={6} />
+      <TextField label="Label (Home, Work)" value={form.label} onChangeText={set('label')} autoCapitalize="words" maxLength={30} error={errors.label} />
+      <TextField label="Address" value={form.line1} onChangeText={set('line1')} autoCapitalize="sentences" autoComplete="street-address" maxLength={200} error={errors.line1} />
+      <TextField label="City" value={form.city} onChangeText={set('city')} autoCapitalize="words" maxLength={60} error={errors.city} />
+      <TextField label="State" value={form.state} onChangeText={set('state')} autoCapitalize="words" maxLength={60} error={errors.state} />
+      <TextField label="Pincode" value={form.pincode} onChangeText={(t) => set('pincode')(t.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="postal-code" maxLength={6} error={errors.pincode} />
       <View style={styles.card}>
         <View style={styles.pinned}>
           <Icon name="map-pin" size={16} color={pin ? 'positive' : 'textMuted'} />

@@ -2,21 +2,22 @@ import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useCategories } from '@/api/categories';
 import { ScreenScroll } from '@/components/catalog/screen-scroll';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { radii, space } from '@/constants/tokens';
-import { CATEGORIES } from '@/data/catalog/categories';
 import { makeStyles } from '@/theme/theme-provider';
 
 export default function CategoriesScreen() {
   const styles = useStyles();
+  const categories = useCategories();
   return (
     <ScreenScroll insetTop>
       <AppText variant="hero" accessibilityRole="header">
         Categories
       </AppText>
-      {CATEGORIES.map((c) => (
+      {categories.map((c) => (
         <Pressable
           key={c.slug}
           onPress={() => router.push({ pathname: '/category/[slug]', params: { slug: c.slug } })}
@@ -24,7 +25,7 @@ export default function CategoriesScreen() {
           accessibilityLabel={c.title}
           className="active:opacity-85"
           style={styles.card}>
-          <Image source={c.image} contentFit="cover" style={styles.image} accessible={false} />
+          {c.image ? <Image source={c.image} contentFit="cover" style={styles.image} accessible={false} /> : null}
           <View style={styles.body}>
             <View style={styles.icon}>
               <Icon name={c.icon} size={22} color="brand" />

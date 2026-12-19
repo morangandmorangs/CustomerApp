@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { useCategory } from '@/api/categories';
 import { CartBar, useCartBarSpace } from '@/components/catalog/cart-bar';
 import { Notice } from '@/components/catalog/notice';
 import { ProductsList } from '@/components/catalog/products-list';
@@ -11,7 +12,6 @@ import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { Tag } from '@/components/ui/tag';
 import { radii, space } from '@/constants/tokens';
-import { CATEGORIES } from '@/data/catalog/categories';
 import { useRestaurants } from '@/api/customer';
 import { makeStyles, useTheme } from '@/theme/theme-provider';
 
@@ -22,7 +22,7 @@ export default function CategoryScreen() {
   // `sub` (comma-separated sub-category slugs) and `title` narrow the aisle, as the home screen's
   // "Shop by Category" cards do; without them it lists the whole category.
   const { slug, sub, title } = useLocalSearchParams<{ slug: string; sub?: string; title?: string }>();
-  const category = CATEGORIES.find((c) => c.slug === slug);
+  const category = useCategory(slug);
   const wanted = sub?.split(',') ?? [];
   const subCategories = category?.subCategories.filter((s) => wanted.includes(s.slug)) ?? [];
   const { data: restaurants, isLoading: loadingRestaurants, isError: restaurantsFailed, refetch } =

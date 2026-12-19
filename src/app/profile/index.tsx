@@ -17,7 +17,7 @@ import { PrimaryButton } from '@/components/ui/primary-button';
 import { Toast, useToast } from '@/components/ui/toast';
 import { headerGradient, radii, space } from '@/constants/tokens';
 import { gradient } from '@/lib/gradient';
-import { unregisterDevice } from '@/lib/push';
+import { sendTestAlert, unregisterDevice } from '@/lib/push';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { logout, selectCurrentCustomer } from '@/store/slices/auth-slice';
 import { makeStyles, useTheme, type ThemeMode } from '@/theme/theme-provider';
@@ -52,6 +52,18 @@ export default function ProfileScreen() {
   }
 
   const deleteAccount = useDeleteAccount();
+  const [testing, setTesting] = useState(false);
+
+  async function testAlerts() {
+    setTesting(true);
+    try {
+      showToast(await sendTestAlert());
+    } catch (error) {
+      showToast(errorMessage(error, 'Could not send a test alert. Try again.'));
+    } finally {
+      setTesting(false);
+    }
+  }
 
   function confirmDelete() {
     const title = 'Delete your account?';
@@ -154,6 +166,13 @@ export default function ProfileScreen() {
             <MenuRow icon="store" label="Sell on Local Mart" onPress={soon('Selling')} />
             <MenuRow icon="lock" label="Account privacy" onPress={soon('Account privacy')} />
             <MenuRow icon="bell" label="Notification preferences" onPress={() => router.push('/notifications')} />
+            {customer ? (
+              <MenuRow
+                icon="bell"
+                label={testing ? 'Sending a test alert…' : 'Send a test alert'}
+                onPress={testing ? () => {} : () => void testAlerts()}
+              />
+            ) : null}
           </MenuCard>
 
           {customer ? (

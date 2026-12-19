@@ -12,12 +12,13 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvide
 import Head from 'expo-router/head';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
-import { queryClient } from '@/api/query-client';
+import { persistOptions, queryClient } from '@/api/query-client';
 import { typography } from '@/constants/tokens';
 import { usePushRegistration } from '@/lib/push';
 import { AppStateProvider } from '@/state/app-state';
@@ -30,6 +31,17 @@ import { ThemeProvider, useTheme } from '@/theme/theme-provider';
 SplashScreen.preventAutoHideAsync();
 
 /** The navigator, themed. It sits inside ThemeProvider so a change of mode repaints it. */
+/** The query cache, restored from the phone on native (catalogue and banners) so the shelves show at once. */
+function QueryProvider({ children }: { children: ReactNode }) {
+  return persistOptions ? (
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+      {children}
+    </PersistQueryClientProvider>
+  ) : (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+}
+
 function RootStack() {
   const { scheme, palette } = useTheme();
   usePushRegistration(useAppSelector(selectIsAuthenticated));
@@ -101,7 +113,7 @@ export default function RootLayout() {
         <meta name="theme-color" content="#208AEF" />
       </Head>
       <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
+      <QueryProvider>
         <PersistGate loading={null} persistor={persistor}>
           <ThemeProvider>
             <AppStateProvider>
@@ -111,7 +123,7 @@ export default function RootLayout() {
             </AppStateProvider>
           </ThemeProvider>
         </PersistGate>
-      </QueryClientProvider>
+      </QueryProvider>
       </Provider>
     </>
   );
