@@ -35,11 +35,14 @@ export const bannerKeys = {
   detail: (id: string) => ['banners', id] as const,
 };
 
-/** The live banners, in the order the admin set. */
+/** The live banners, in the order the admin set. They change rarely, so they stay fresh for half an hour. */
 export function useBanners() {
   return useQuery({
     queryKey: bannerKeys.list,
     queryFn: async ({ signal }) => (await apiRequest<Envelope<BannerDto[]>>('/banners', { signal })).data,
+    staleTime: 30 * 60_000,
+    // Kept (and saved on the device) for a day, so the next launch shows them at once.
+    gcTime: 24 * 60 * 60_000,
   });
 }
 

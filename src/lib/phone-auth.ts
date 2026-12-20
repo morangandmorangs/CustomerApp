@@ -7,11 +7,20 @@
  */
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 
+import { startAppCheck } from './app-check';
 import { toE164, type OtpChallenge } from './phone-auth-shared';
 
-export { isDevLoginEnabled, otpErrorMessage, toE164, type OtpChallenge } from './phone-auth-shared';
+export { otpErrorMessage, toE164, type OtpChallenge } from './phone-auth-shared';
 
 export const phoneOtpAvailable = true;
+
+/**
+ * Firebase's fictional test numbers (comma-separated, e.g. +919394456602). A sideloaded build can't pass Play
+ * Integrity, so Firebase would open a reCAPTCHA web page even for these. For them only, skip the app check:
+ * Firebase accepts it for test numbers and refuses it for every real number.
+ */
+const testNumbers = (process.env.EXPO_PUBLIC_OTP_TEST_NUMBERS ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+
 
 const expoGoMessage = 'Phone sign-in needs the development build of this app. It does not run in Expo Go.';
 
@@ -28,7 +37,10 @@ export async function sendOtp(phone: string): Promise<OtpChallenge> {
   } catch {
     throw new Error(expoGoMessage);
   }
-  const confirmation = await auth.signInWithPhoneNumber(auth.getAuth(), toE164(phone));
+  startAppCheck();
+  const e164 = toE164(phone);
+  auth.getAuth().settings.appVerificationDisabledForTesting = testNumbers.includes(e164);
+  const confirmation = await auth.signInWithPhoneNumber(auth.getAuth(), e164);
   return {
     async confirm(code) {
       const credential = await confirmation.confirm(code.trim());

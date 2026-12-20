@@ -110,14 +110,6 @@ export function useFirebaseLogin() {
   });
 }
 
-/** Development only: the backend 404s this unless ALLOW_DEV_LOGIN=true outside production. */
-export function useDevLogin() {
-  return useMutation({
-    mutationFn: async (body: { phoneNumber: string; intent: 'signup' | 'signin'; name?: string }) =>
-      (await apiRequest<Envelope<LoginResult>>('/customers/auth/dev', { method: 'POST', body })).data,
-  });
-}
-
 export function useUpdateProfile() {
   return useMutation({
     mutationFn: async (body: ProfileFields) => (await apiRequest<Envelope<ProfileFields>>('/customers/me', { method: 'PATCH', body })).data,

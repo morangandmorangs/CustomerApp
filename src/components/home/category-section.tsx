@@ -75,7 +75,7 @@ function CategoryCard({
       className="active:opacity-75"
       style={styles.card}>
       <Animated.View style={[styles.box, ...boxStyle]}>
-        {imageFailed ? (
+        {imageFailed || !category.image ? (
           <Icon name="shopping-basket" size={28} color="brand" />
         ) : (
           <Image

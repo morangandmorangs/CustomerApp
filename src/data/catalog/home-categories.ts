@@ -7,7 +7,7 @@
 export type HomeCategory = {
   id: string;
   name: string;
-  image: string | number;
+  image?: string | number;
   category: string;
   subCategories?: string[];
 };
@@ -28,7 +28,6 @@ export const HOME_CATEGORIES: HomeCategory[] = [
   {
     id: 'fruits',
     name: 'Fruits',
-    image: require('../../../assets/images/products/fresh-fruits.jpg'),
     category: 'livestock-vegetables',
     subCategories: ['fruits'],
   },

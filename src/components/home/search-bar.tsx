@@ -41,7 +41,7 @@ export function SearchBar({ hints, value, onChangeText, onSubmit, onVoicePress }
         placeholder={placeholder}
         placeholderTextColor={palette.textMuted}
         accessibilityLabel="Search products and shops"
-        returnKeyType="search"
+        returnKeyType="search" maxLength={60}
         autoCorrect={false}
         style={styles.input}
       />

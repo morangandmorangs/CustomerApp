@@ -207,6 +207,7 @@ function TyreRequest({ onBack }: { onBack: () => void }) {
           placeholder="Tyre size, vehicle model or the problem (optional)"
           placeholderTextColor={palette.textMuted}
           multiline
+          maxLength={300}
           accessibilityLabel="Notes"
           style={styles.notes}
         />
